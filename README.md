@@ -37,6 +37,7 @@ TurtleBot3_TX2NX_ws/
 - `docs/experiments.md`: 实测数值与偏差.
 - `docs/troubleshooting.md`: 故障与诊断.
 - `docs/references.md`: 文献.
+- `docs/literature.md`: 文献要点与可复用指标.
 
 ## 最短自检
 

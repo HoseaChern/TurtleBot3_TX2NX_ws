@@ -10,6 +10,7 @@
 - 实测数值: `docs/experiments.md`.
 - 故障处置: `docs/troubleshooting.md`.
 - 文献: `docs/references.md`.
+- 文献要点: `docs/literature.md`.
 - 进度、变更与历史: 以版本控制记录为准, 不在本文件复述.
 
 ## 2. 分工铁律

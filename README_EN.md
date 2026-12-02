@@ -37,6 +37,7 @@ TurtleBot3_TX2NX_ws/
 - `docs/experiments.md`: measured values and deviations.
 - `docs/troubleshooting.md`: faults and diagnosis.
 - `docs/references.md`: references.
+- `docs/literature.md`: per-paper methods and reusable metrics.
 
 ## Quick check
 

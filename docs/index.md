@@ -11,6 +11,7 @@
 5. `docs/experiments.md`: 实测数值与偏差.
 6. `docs/troubleshooting.md`: 实际故障与诊断.
 7. `docs/references.md`: 一手文献.
+8. `docs/literature.md`: 每篇文献的方法, 指标与可复用数值.
 
 ## 2. 文档职责
 
@@ -21,6 +22,7 @@
 | `experiments.md` | 实测多少, 是否达标, 偏离为何 | 数值 |
 | `troubleshooting.md` | 出现某故障如何定位与处置 | 故障处置 |
 | `references.md` | 结论来自哪篇文献 | 文献条目 |
+| `literature.md` | 每篇文献的方法, 指标与可复用数值 | 文献要点 |
 
 ## 3. 约定
 
