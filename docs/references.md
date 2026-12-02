@@ -24,7 +24,7 @@ X. Liu, J. Lei, A. Prabhu, Y. Tao, I. Spasojevic, P. Chaudhari, N. Atanasov, V. 
 
 实时去中心化度量-语义 SLAM, 轻量级物体级表示. 价值: 稀疏语义表示可降低 TX2 NX 的语义地图维护开销.
 
-IEEE: X. Liu, J. Lei, A. Prabhu, Y. Tao, I. Spasojevic, P. Chaudhari, N. Atanasov, and V. Kumar, "SlideSLAM: Sparse, lightweight, decentralized metric-semantic SLAM for multirobot navigation," *IEEE Transactions on Robotics*, vol. 41, pp. 6529-6548, 2025, doi: 10.1109/TRO.2025.3629786.
+IEEE: X. Liu, J. Lei, A. Prabhu, Y. Tao, I. Spasojevic, P. Chaudhari, N. Atanasov, and V. Kumar, "SlideSLAM: Sparse, lightweight, decentralized metric-semantic SLAM for multirobot navigation," *IEEE Transactions on Robotics*, vol. 41, pp. 6529-6548, 2025, doi: 10.1109/TRO.2025.3629786. arXiv:2406.17249.
 
 ## [4] Understanding while Exploring: Semantics-driven Active Mapping
 
@@ -40,7 +40,7 @@ C. Simons, A. Samanta, A. K. Roy-Chowdhury, K. Karydis. IEEE CASE 2025, pp. 2254
 
 基于下一最佳视角的语义引导探索, 按可见语义特征对候选位姿评分. 价值: 其 NBV 语义评分可直接借鉴, 用于改造前沿探索器的代价函数.
 
-IEEE: C. Simons, A. Samanta, A. K. Roy-Chowdhury, and K. Karydis, "SeGuE: Semantic guided exploration for mobile robots," in *Proc. 2025 IEEE 21st International Conference on Automation Science and Engineering (CASE)*, 2025, pp. 2254-2259.
+IEEE: C. Simons, A. Samanta, A. K. Roy-Chowdhury, and K. Karydis, "SeGuE: Semantic guided exploration for mobile robots," in *Proc. 2025 IEEE 21st International Conference on Automation Science and Engineering (CASE)*, 2025, pp. 2254-2259, doi: 10.1109/CASE58245.2025.11163756. arXiv:2504.03629.
 
 ## [6] SEA: Semantic Map Prediction for Active Exploration of Uncertain Areas
 
@@ -56,7 +56,7 @@ V. Kottayam Viswanathan, Y. Bai, S. Fredriksson, S. Satpute, C. Kanellakis, G. N
 
 分层框架: 已知环境模型下全局规划与局部重规划结合. 价值: 支撑事件驱动任务队列的"全局计划 + 局部重规划"结构; 本系统在未知环境边探索边规划, 构成差异化.
 
-IEEE: V. Kottayam Viswanathan, Y. Bai, S. Fredriksson, S. Satpute, C. Kanellakis, and G. Nikolakopoulos, "An adaptive inspection planning approach towards routine monitoring in uncertain environments," in *Proc. IEEE International Conference on Robotics and Automation (ICRA)*, 2026, arXiv:2510.24554.
+IEEE: V. Kottayam Viswanathan, Y. Bai, S. Fredriksson, S. Satpute, C. Kanellakis, and G. Nikolakopoulos, "An adaptive inspection planning approach towards routine monitoring in uncertain environments," in *Proc. IEEE International Conference on Robotics and Automation (ICRA)*, 2026, doi: 10.1109/ICRA57385.2026.11696359. arXiv:2510.24554.
 
 ## [8] Time-bounded planning with uncertain task duration distributions
 
@@ -105,3 +105,7 @@ IEEE: A. Freiberger, M. R. O. A. Maximo, and D. Loubach, "Implementation of firm
 界定复杂空间机器人自主测绘的任务内涵, 指出几何建图与语义认知融合不足, 语义认知到探索决策的反馈机制尚未充分建立. 价值: 论文引言中 gap 判断的核心来源.
 
 IEEE: B. Yang, J. Li, and Q. Li, "Autonomous robotic mapping for complex spaces: Progress, challenges and future perspectives," (in Chinese) *Geomatics and Information Science of Wuhan University*, vol. 51, no. 9, pp. 1878-1890, 2026, doi: 10.13203/j.whugis20260282.
+
+## 核实说明
+
+以下条目于 2026-12-02 通过出版社页面、IEEE Xplore 或 arXiv 核对标题、作者、出处与 DOI/arXiv 编号，均确认存在。本地 PDF 与编号的对应: RA1=[2], RA2=[4], RA3=[9], RA4=[11], RA5=[12]; 其余条目无本地 PDF，已完成联网核实。
