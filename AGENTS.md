@@ -1,10 +1,15 @@
 # TurtleBot3 TX2 NX 工程协作规范
 
-本文件只固化本项目特有的流程与纪律, 通用协作规则见全局 AGENTS. 具体状态以 `docs/Env_Plan.md` 与实际代码为准, 行动前应先阅读.
+本文件只固化本项目特有的流程与纪律, 通用协作规则见全局 AGENTS. 具体状态以 `docs/index.md` 与实际代码为准, 行动前应先阅读.
 
 ## 1. 权威来源
 
-- 环境配置、构建与实验过程: `docs/Env_Plan.md`.
+- 文档索引与阅读路径: `docs/index.md`.
+- 设计依据与判据: `docs/design.md`.
+- 命令与复现: `docs/reproduction.md`.
+- 实测数值: `docs/experiments.md`.
+- 故障处置: `docs/troubleshooting.md`.
+- 文献: `docs/references.md`.
 - 进度、变更与历史: 以版本控制记录为准, 不在本文件复述.
 
 ## 2. 分工铁律
@@ -17,4 +22,4 @@
 
 - 编辑在 PC, 在 PC 工作区根用 `rsync` 同步到 NX 的镜像目录.
 - 开发迭代用挂载源码在容器内 `colcon build`, 不留中间产物于镜像; 仅在生成正式镜像时 `docker build`.
-- 编译与运行步骤见 `docs/Env_Plan.md` 第 5 节.
+- 编译与运行步骤见 `docs/reproduction.md`.
