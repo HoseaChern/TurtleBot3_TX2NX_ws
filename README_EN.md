@@ -2,117 +2,53 @@
 
 [中文](README.md)
 
-This repository sets up the ROS 2 development environment for TurtleBot3 on a Jetson TX2 NX. The PC handles coding and training; the NX handles native compilation and inference. Full deployment details are in `docs/Env_Plan.md`.
+A semantic-driven autonomous exploration and event-driven adaptive inspection system for resource-constrained platforms, running on TurtleBot3 + Jetson TX2 NX. The PC handles coding and training; the NX handles native build and inference.
 
-## Environment
+## Status
 
-| Device | Role             | OS                                    | Key versions                                        |
-| ------ | ---------------- | ------------------------------------- | --------------------------------------------------- |
-| PC     | Coding/Training  | Ubuntu 24.04 amd64                    | ROS 2 Jazzy, CUDA 12.9, Python 3.12, PyTorch cu128  |
-| NX     | Build/Inference  | Ubuntu 18.04 aarch64 (JetPack 4.6.6)  | CUDA 10.2, TensorRT 8.2, kernel 4.9.337             |
+Milestone M1 (environment and toolchain) is complete. Verified: Jazzy container on NX kernel 4.9.337, GPU passthrough (SM 6.2), in-container compilation and linking against TensorRT 8.2, ONNX-to-engine conversion and inference.
 
-Division of labor:
+## Platform
 
-- PC: write ROS 2 code in VSCode, train YOLO, export ONNX.
-- NX: build the arm64 image natively, convert ONNX to a TensorRT engine, run the C++ inference node.
+| Device | Role | Key versions |
+| --- | --- | --- |
+| PC | Coding and training | Ubuntu 24.04, ROS 2 Jazzy, CUDA 12.9, PyTorch cu128 |
+| NX | Build and inference | JetPack 4.6.6, Ubuntu 18.04 aarch64, CUDA 10.2, TensorRT 8.2 |
 
-The two machines are connected point-to-point by a gigabit Ethernet cable (`192.168.60.0/24`). Source and models are synced with `rsync` over SSH. The rationale for this split is in Chapter 1 of `docs/Env_Plan.md`.
+Point-to-point gigabit link `192.168.60.0/24`; source and models are synced with `rsync` over SSH.
 
-## Directory layout
+## Repository map
 
 ```text
 TurtleBot3_TX2NX_ws/
-├── docs/          Plans and design documents
-├── docker/        Image definitions per test (jazzy_minimal, cuda_test)
-├── models/        ONNX exported on the PC and the converted engine
-├── scripts/       Setup and sync scripts
-└── src/           ROS 2 packages
+├── docs/           design, reproduction, experiments, troubleshooting, references
+├── docker/         image definitions (jazzy_minimal, cuda_test)
+├── experiments/    archived experiment logs
+├── models/         ONNX and TensorRT engines
+├── scripts/        export, self-check and sync scripts
+└── src/            ROS 2 packages
 ```
 
-## Daily startup
+## Documentation
 
-### 1. Direct link
+- `docs/index.md`: reading path and document conventions.
+- `docs/design.md`: research positioning, architecture and rationale.
+- `docs/reproduction.md`: environment setup, build and experiment commands.
+- `docs/experiments.md`: measured values and deviations.
+- `docs/troubleshooting.md`: faults and diagnosis.
+- `docs/references.md`: references.
 
-The static IPs on the direct link are not persistent across reboots and must be reconfigured after boot. On the PC:
+## Quick check
 
-```bash
-sudo ip addr add 192.168.60.1/24 dev enp8s0
-sudo ip link set enp8s0 up
-```
-
-On the NX (interface name per `ip -br link`):
-
-```bash
-sudo ip addr add 192.168.60.2/24 dev eth0
-sudo ip link set eth0 up
-```
-
-Verify connectivity from the PC:
-
-```bash
-ping -c 3 192.168.60.2
-```
-
-### 2. Proxy
-
-Start Clash Verge on the PC and enable Allow LAN. The NX `dockerd` proxy is persisted by a systemd drop-in (`/etc/systemd/system/docker.service.d/proxy.conf`, pointing to `192.168.60.1:7897`), so it needs no reconfiguration as long as Clash runs on the PC.
-
-CLI operations such as `docker login` and `docker buildx` read the shell proxy variables, which must be set in the current session (uppercase takes precedence):
-
-```bash
-export HTTP_PROXY=http://192.168.60.1:7897
-export HTTPS_PROXY=http://192.168.60.1:7897
-export http_proxy=http://192.168.60.1:7897
-export https_proxy=http://192.168.60.1:7897
-```
-
-Pulling `nvcr.io` images requires an NGC login (username `$oauthtoken`, password is an NGC API Key). The credential is stored in `~/.docker/config.json` and persists:
-
-```bash
-echo '<NGC_API_KEY>' | docker login nvcr.io -u '$oauthtoken' --password-stdin
-```
-
-See `docs/Env_Plan.md` 4.3 for proxy and login configuration.
-
-### 3. Sync the workspace
-
-Run in the PC workspace root to sync the whole workspace to the NX (excluding generated build artifacts):
-
-```bash
-rsync -avz --delete -e ssh \
-  --exclude 'build' --exclude 'install' --exclude 'log' --exclude 'models/*.engine' \
-  ./ changli@192.168.60.2:~/TurtleBot3_TX2NX_ws/
-```
-
-### 4. Build and run
-
-On the NX, build the image and run:
+Build the image on the NX and confirm TensorRT is visible:
 
 ```bash
 cd ~/TurtleBot3_TX2NX_ws
 docker build -t jazzy_minimal:arm64 -f docker/jazzy_minimal/Dockerfile .
-docker run --network host -it --name jazzy_test jazzy_minimal:arm64
+docker run --rm jazzy_minimal:arm64 ldconfig -p | grep nvinfer
 ```
 
-During development there is no need to rebuild the image; mount the source and build inside the container, leaving artifacts on the NX disk:
-
-```bash
-docker run --rm -it \
-  -v ~/TurtleBot3_TX2NX_ws/src:/ros2_ws/src \
-  -v ~/TurtleBot3_TX2NX_ws/build:/ros2_ws/build \
-  -v ~/TurtleBot3_TX2NX_ws/install:/ros2_ws/install \
-  jazzy_minimal:arm64 \
-  bash -c 'colcon build'
-```
-
-## Documents
-
-- `docs/Env_Plan.md`: environment setup, build and experiment process.
-- `AGENTS.md`: collaboration and code-discipline conventions for this repository.
-
-## Roadmap
-
-Navigation, perception and control modules will be added as separate ROS 2 packages under `src/` after the minimal validation passes. This document will be extended with the corresponding startup instructions.
+Full steps are in `docs/reproduction.md`.
 
 ## License
 
