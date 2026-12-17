@@ -1,0 +1,12 @@
+enp8s0           UP             192.168.60.1/24 
+netlink error: Operation not permitted
+	Speed: 1000Mb/s
+	Duplex: Full
+PING 192.168.60.2 (192.168.60.2) 56(84) bytes of data.
+64 bytes from 192.168.60.2: icmp_seq=1 ttl=64 time=0.434 ms
+64 bytes from 192.168.60.2: icmp_seq=2 ttl=64 time=0.287 ms
+64 bytes from 192.168.60.2: icmp_seq=3 ttl=64 time=0.482 ms
+
+--- 192.168.60.2 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2035ms
+rtt min/avg/max/mdev = 0.287/0.401/0.482/0.082 ms

@@ -21,3 +21,6 @@ __pycache__/
 
 # 编辑器
 .vscode/
+
+# 临时日志
+experiments/run/

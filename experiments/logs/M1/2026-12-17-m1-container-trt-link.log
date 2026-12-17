@@ -1,0 +1,12 @@
+	libnvinfer_plugin.so.8 (libc6,AArch64) => /usr/lib/aarch64-linux-gnu/libnvinfer_plugin.so.8
+	libnvinfer.so.8 (libc6,AArch64) => /usr/lib/aarch64-linux-gnu/libnvinfer.so.8
+/src/trt_link_check.cpp: In function ‘int main()’:
+/src/trt_link_check.cpp:24:21: warning: ‘void nvinfer1::IRuntime::destroy()’ is deprecated [-Wdeprecated-declarations]
+   24 |     runtime->destroy();
+      |     ~~~~~~~~~~~~~~~~^~
+In file included from /opt/host-include/NvInfer.h:54,
+                 from /src/trt_link_check.cpp:5:
+/opt/host-include/NvInferRuntime.h:716:25: note: declared here
+  716 |     TRT_DEPRECATED void destroy() noexcept
+      |                         ^~~~~~~
+TensorRT version: 8201

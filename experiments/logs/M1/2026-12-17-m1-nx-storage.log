@@ -1,0 +1,56 @@
+NAME         MAJ:MIN RM   SIZE RO TYPE MOUNTPOINT
+loop0          7:0    0    16M  1 loop 
+mmcblk0      179:0    0  14.7G  0 disk 
+├─mmcblk0p1  179:1    0    14G  0 part /
+├─mmcblk0p2  179:2    0     4M  0 part 
+├─mmcblk0p3  179:3    0     4M  0 part 
+├─mmcblk0p4  179:4    0   512K  0 part 
+├─mmcblk0p5  179:5    0   512K  0 part 
+├─mmcblk0p6  179:6    0   512K  0 part 
+├─mmcblk0p7  179:7    0   512K  0 part 
+├─mmcblk0p8  179:8    0     3M  0 part 
+├─mmcblk0p9  179:9    0     3M  0 part 
+├─mmcblk0p10 179:10   0     2M  0 part 
+├─mmcblk0p11 179:11   0     4M  0 part 
+├─mmcblk0p12 179:12   0     4M  0 part 
+├─mmcblk0p13 179:13   0   604K  0 part 
+├─mmcblk0p14 179:14   0   604K  0 part 
+├─mmcblk0p15 179:15   0     1M  0 part 
+├─mmcblk0p16 179:16   0     1M  0 part 
+├─mmcblk0p17 179:17   0     2M  0 part 
+├─mmcblk0p18 179:18   0     2M  0 part 
+├─mmcblk0p19 179:19   0     6M  0 part 
+├─mmcblk0p20 179:20   0     6M  0 part 
+├─mmcblk0p21 179:21   0     2M  0 part 
+├─mmcblk0p22 179:22   0   128M  0 part 
+├─mmcblk0p23 179:23   0   128M  0 part 
+├─mmcblk0p24 179:24   0    63M  0 part 
+├─mmcblk0p25 179:25   0   512K  0 part 
+├─mmcblk0p26 179:26   0   256K  0 part 
+├─mmcblk0p27 179:27   0   256K  0 part 
+├─mmcblk0p28 179:28   0    80M  0 part 
+├─mmcblk0p29 179:29   0    80M  0 part 
+├─mmcblk0p30 179:30   0   512K  0 part 
+├─mmcblk0p31 179:31   0   512K  0 part 
+├─mmcblk0p32 259:2    0   100M  0 part 
+└─mmcblk0p33 259:3    0  61.8M  0 part 
+mmcblk0boot0 179:32   0     4M  1 disk 
+mmcblk0boot1 179:64   0     4M  1 disk 
+mmcblk0rpmb  179:96   0     4M  0 disk 
+zram0        252:0    0 478.2M  0 disk [SWAP]
+zram1        252:1    0 478.2M  0 disk [SWAP]
+zram2        252:2    0 478.2M  0 disk [SWAP]
+zram3        252:3    0 478.2M  0 disk [SWAP]
+nvme0n1      259:0    0 119.2G  0 disk 
+└─nvme0n1p1  259:1    0 119.2G  0 part /mnt/nvme0n1p1
+文件系统        容量  已用  可用 已用% 挂载点
+/dev/nvme0n1p1  117G   18G   94G   17% /mnt/nvme0n1p1
+NAME                     TYPE        SIZE USED PRIO
+/mnt/nvme0n1p1/16GB.swap file         16G   0B   -1
+/dev/zram0               partition 478.2M   0B    5
+/dev/zram1               partition 478.2M   0B    5
+/dev/zram2               partition 478.2M   0B    5
+/dev/zram3               partition 478.2M   0B    5
+              总计         已用        空闲      共享    缓冲/缓存    可用
+内存：        3.7G        1.4G        1.6G         34M        740M        2.2G
+交换：         17G          0B         17G

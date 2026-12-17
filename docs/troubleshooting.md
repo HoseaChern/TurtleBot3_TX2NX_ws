@@ -1,6 +1,6 @@
 # 故障与诊断
 
-本文记录搭建与实验中实际出现的故障, 按"现象, 原因, 处置"组织. 复现命令见 `reproduction.md`.
+本文记录搭建与实验中实际出现的故障, 按"现象, 原因, 处置"组织. 复现命令见对应阶段的 `M<编号>/reproduction.md`; M1 见 `M1/reproduction.md`.
 
 ## 1. 代理与网络
 
@@ -104,8 +104,16 @@ g++ ... -idirafter /opt/host-include -idirafter /opt/cuda-include
 
 ### 4.1 `rsync --delete` 删除 NX 的 engine
 
-现象: 同步后 NX 上 `models/*.engine` 消失.
+现象: 同步后 NX 的 `models/` 目录下 engine 消失; 使用 `--exclude '*.engine'` 通配符排除时仍可能出现该现象.
 
-原因: engine 由 NX 生成, PC 侧没有; `--delete` 会删除目标端多余文件.
+原因: engine 由 NX 生成, PC 侧没有, `--delete` 会删除目标端多余文件; 若排除参数中的通配符未引用或在 zsh 等交互 shell 中提前展开, rsync 实际收到的规则不再是预期的 `*.engine`, 目标端 engine 仍会被删除.
 
-处置: 同步命令加 `--exclude 'models/*.engine'`. 被 exclude 的文件不受 `--delete` 影响.
+处置: 主同步命令排除整个 `models` 目录 (`--exclude 'models'`), 用独立的不带 `--delete` 的 `rsync models/ ...` 同步模型资产; 不使用通配符排除 engine.
+
+### 4.2 远程路径通配符不被展开
+
+现象: 执行 `rsync ... 'changli@192.168.60.2:~/TurtleBot3_TX2NX_ws/experiments/run/2026-12-17-m1-nx-*.log' experiments/run/` 报 `link_stat ... failed: No such file or directory`.
+
+原因: 远程路径中的通配符由远端 shell 展开; 加引号后原样传给远端 rsync, 远端 rsync 按字面路径查找, 不展开 `*`.
+
+处置: 拉取远端目录后在本地筛选, 或用本地 `--include`/`--exclude` 过滤器匹配; 例如 `rsync -avz -e ssh --include '2026-12-17-m1-nx-*.log' --exclude '*' 'changli@192.168.60.2:~/TurtleBot3_TX2NX_ws/experiments/run/' experiments/run/`.

@@ -1,6 +1,6 @@
 # 系统设计
 
-本文给出研究定位, 系统架构, 关键设计决策与依据. 命令与验收见 `reproduction.md`, 实测数值见 `experiments.md`, 文献见 `references.md`.
+本文给出研究定位, 系统架构, 关键设计决策与依据. 命令与验收见 `M<编号>/reproduction.md`, 实测数值见 `M<编号>/experiments.md`, 文献见 `references.md`.
 
 ## 1. 目标与非目标
 
@@ -46,7 +46,7 @@ NX 的 TensorRT 版本不可升级, 由两条事实推出:
 1. CUDA 与 TensorRT 的 C++ 库只依赖 glibc 与 libstdc++; 宿主库由 glibc 2.27 编译, 容器提供 glibc 2.39, 新版本向前兼容.
 2. TensorRT 与 PyTorch 的 Python binding 绑定 Python 3.6 (cp36), 容器内 Python 为 3.12, 无法直接导入, 故推理层使用 C++.
 
-单容器方案的三项前置条件已实测通过: GPU 设备与库挂载, 宿主机 TensorRT 库与头文件可用, 容器内 gcc 13 可编译链接 TensorRT 8.2. 细节见 `experiments.md` 与 `troubleshooting.md`.
+单容器方案的三项前置条件已实测通过: GPU 设备与库挂载, 宿主机 TensorRT 库与头文件可用, 容器内 gcc 13 可编译链接 TensorRT 8.2. 细节见 `M1/experiments.md` 与 `troubleshooting.md`.
 
 ### 2.4 算力预算
 
@@ -126,7 +126,7 @@ YOLO 检测 -> 语义增强探索 -> 事件驱动任务队列 -> 分层代价地
 
 通信选择 micro-ROS 而非 EtherCAT: 与 ROS 2 原生通信, 无需 EtherCAT 主站与协议栈; STM32F4 系列已有 FreeRTOS 加 micro-ROS 的搭建案例; EtherCAT 从站开发周期长. 任务优先级与确定性时序的组织方式参照 SSL 机器人固件工作 [12].
 
-待实测指标: 控制周期抖动相对传统串口方案的降低比例. 该数值在补齐下位机实验后写入 `experiments.md`.
+待实测指标: 控制周期抖动相对传统串口方案的降低比例. 该数值在补齐下位机实验后写入对应阶段的 `experiments.md`.
 
 ## 8. 传感器配置
 
@@ -152,7 +152,7 @@ YOLO 检测 -> 语义增强探索 -> 事件驱动任务队列 -> 分层代价地
 
 | 编号 | 目标 | 主要产物 | 验收依据 |
 | --- | --- | --- | --- |
-| M1 | 环境与工具链可用 | 容器镜像, 工作区 | `reproduction.md` 的构建命令; `experiments.md` 的环境验证项 |
+| M1 | 环境与工具链基线 | 容器镜像, 工作区 | `M1/reproduction.md` 的部署与构建命令; `M1/revalidation.md` 的验证命令; `M1/experiments.md` 的环境验证项 |
 | M2 | 语义检测节点 | YOLO TensorRT 推理节点, 检测话题 | 检测频率不低于 5 Hz, 类别与置信度可解析 |
 | M3 | 语义增强探索 | 前沿选择器与语义加权代价 | 相同场景下语义覆盖不低于纯几何基线 |
 | M4 | 事件驱动任务队列 | 任务管理器 | 动态增删与重排可复现, 不可达点可重入队 |
@@ -175,7 +175,7 @@ YOLO 检测 -> 语义增强探索 -> 事件驱动任务队列 -> 分层代价地
 | 控制周期抖动 | 控制周期相对标称周期的偏差统计 | 实时性 |
 | 检测帧率 | 每秒完成的 YOLO 推理次数 | 边缘算力 |
 
-指标的代码实现与计算脚本随对应里程碑加入 `scripts/`, 数值写入 `experiments.md`.
+指标的代码实现与计算脚本随对应里程碑加入 `scripts/`, 数值写入对应阶段的 `experiments.md`.
 
 ### 9.3 实验设计
 
@@ -204,7 +204,7 @@ YOLO 检测 -> 语义增强探索 -> 事件驱动任务队列 -> 分层代价地
 
 | 阶段 | 内容 | 预计周次 |
 | --- | --- | --- |
-| M1 | 环境与工具链 | 已完成 |
+| M1 | 环境与工具链基线 | 已完成 |
 | M2 | 语义检测节点 | 2 |
 | M3 | 语义增强探索 | 3 |
 | M4 | 事件驱动任务队列 | 3 |
@@ -213,7 +213,7 @@ YOLO 检测 -> 语义增强探索 -> 事件驱动任务队列 -> 分层代价地
 | M7 | 系统集成与实验 | 3 |
 | 成文 | 结果整理与写作 | 2 |
 
-M1 已完成. M2 至 M7 的步骤在后续阶段补充到 `reproduction.md`, 实测值写入 `experiments.md`.
+M1 已按 `M1/revalidation.md` 与 `M1/experiments.md` 完成复测并归档日志. M2 至 M7 的步骤在后续阶段补充到对应 `M<编号>/reproduction.md` 与 `M<编号>/revalidation.md`, 实测值写入对应阶段的 `experiments.md`.
 
 ## 10. 假设与风险
 

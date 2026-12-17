@@ -1,0 +1,4 @@
+ HTTP Proxy: http://192.168.60.1:7897
+ HTTPS Proxy: http://192.168.60.1:7897
+ No Proxy: localhost,127.0.0.1,::1
+HTTP/1.1 200 Connection established

@@ -6,7 +6,7 @@
 
 ## 当前状态
 
-里程碑 M1 (环境与工具链) 已完成. 以下已实测通过: Jazzy 容器在 NX 内核 4.9.337 上运行, GPU 直通 (SM 6.2), 容器内编译链接 TensorRT 8.2, ONNX 转 engine 与推理.
+里程碑 M1 (环境与工具链基线) 已完成并按新日志规范归档验证日志: Jazzy 容器, GPU 直通, TensorRT 8.2 编译链接, ONNX 转 engine 与推理验证均通过, 实测见 `docs/M1/experiments.md`.
 
 ## 平台
 
@@ -21,11 +21,11 @@
 
 ```text
 TurtleBot3_TX2NX_ws/
-├── docs/           设计, 复现, 实验, 故障, 文献
+├── docs/           设计, 分阶段复现与实验, 故障, 文献
 ├── docker/         镜像定义 (jazzy_minimal, cuda_test)
-├── experiments/    实验日志归档
+├── experiments/    临时运行输出 run/ 与归档日志 logs/
 ├── models/         ONNX 与 TensorRT engine
-├── scripts/        导出, 自检与同步脚本
+├── scripts/        导出与自检脚本
 └── src/            ROS 2 包
 ```
 
@@ -33,23 +33,15 @@ TurtleBot3_TX2NX_ws/
 
 - `docs/index.md`: 阅读路径与文档约定.
 - `docs/design.md`: 研究定位, 架构与设计依据.
-- `docs/reproduction.md`: 环境搭建, 构建与实验命令.
-- `docs/experiments.md`: 实测数值与偏差.
+- `docs/M1/reproduction.md`: M1 材料准备, 首次部署与构建命令, 含覆写型操作.
+- `docs/M1/revalidation.md`: M1 重复验证, 前置恢复与验证命令.
+- `docs/M1/experiments.md`: M1 实测数值与日志索引.
 - `docs/troubleshooting.md`: 故障与诊断.
-- `docs/references.md`: 文献.
-- `docs/literature.md`: 文献要点与可复用指标.
+- `docs/references.md`: 文献与要点.
 
 ## 最短自检
 
-在 NX 上构建镜像并确认 TensorRT 可见:
-
-```bash
-cd ~/TurtleBot3_TX2NX_ws
-docker build -t jazzy_minimal:arm64 -f docker/jazzy_minimal/Dockerfile .
-docker run --rm jazzy_minimal:arm64 ldconfig -p | grep nvinfer
-```
-
-完整步骤见 `docs/reproduction.md`.
+按 `docs/M1/reproduction.md` 完成首次部署后, 按 `docs/M1/revalidation.md` 执行验证项确认镜像与 TensorRT 可用. 完整步骤见两个文档.
 
 ## 许可证
 

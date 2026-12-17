@@ -6,7 +6,7 @@ A semantic-driven autonomous exploration and event-driven adaptive inspection sy
 
 ## Status
 
-Milestone M1 (environment and toolchain) is complete. Verified: Jazzy container on NX kernel 4.9.337, GPU passthrough (SM 6.2), in-container compilation and linking against TensorRT 8.2, ONNX-to-engine conversion and inference.
+Milestone M1 (environment and toolchain baseline) is complete with validation logs archived under the new log convention: the Jazzy container, GPU passthrough, TensorRT 8.2 compilation and linking, ONNX-to-engine conversion and inference all passed. See `docs/M1/experiments.md`.
 
 ## Platform
 
@@ -21,35 +21,27 @@ Point-to-point gigabit link `192.168.60.0/24`; source and models are synced with
 
 ```text
 TurtleBot3_TX2NX_ws/
-├── docs/           design, reproduction, experiments, troubleshooting, references
+├── docs/           design, per-milestone reproduction and experiments, troubleshooting, references
 ├── docker/         image definitions (jazzy_minimal, cuda_test)
-├── experiments/    archived experiment logs
+├── experiments/    temporary run/ outputs and archived logs/
 ├── models/         ONNX and TensorRT engines
-├── scripts/        export, self-check and sync scripts
+├── scripts/        export and self-check scripts
 └── src/            ROS 2 packages
 ```
 
 ## Documentation
 
 - `docs/index.md`: reading path and document conventions.
-- `docs/design.md`: research positioning, architecture and rationale.
-- `docs/reproduction.md`: environment setup, build and experiment commands.
-- `docs/experiments.md`: measured values and deviations.
+- `docs/design.md`: research positioning, architecture and design rationale.
+- `docs/M1/reproduction.md`: M1 material preparation, first-time deployment and build commands, including overwriting operations.
+- `docs/M1/revalidation.md`: M1 repeated validation, prerequisite recovery and validation commands.
+- `docs/M1/experiments.md`: M1 measured values and log index.
 - `docs/troubleshooting.md`: faults and diagnosis.
-- `docs/references.md`: references.
-- `docs/literature.md`: per-paper methods and reusable metrics.
+- `docs/references.md`: references and key points.
 
 ## Quick check
 
-Build the image on the NX and confirm TensorRT is visible:
-
-```bash
-cd ~/TurtleBot3_TX2NX_ws
-docker build -t jazzy_minimal:arm64 -f docker/jazzy_minimal/Dockerfile .
-docker run --rm jazzy_minimal:arm64 ldconfig -p | grep nvinfer
-```
-
-Full steps are in `docs/reproduction.md`.
+After completing the first-time deployment in `docs/M1/reproduction.md`, run the validations in `docs/M1/revalidation.md` to confirm the image and TensorRT are available. Full steps are in both documents.
 
 ## License
 
