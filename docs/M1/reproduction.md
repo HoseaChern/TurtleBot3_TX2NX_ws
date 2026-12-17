@@ -412,12 +412,24 @@ echo '<NGC_API_KEY>' | docker login nvcr.io -u '$oauthtoken' --password-stdin
 docker pull nvcr.io/nvidia/l4t-base:r32.7.1
 ```
 
-构建 Jazzy 镜像与 CUDA 测试镜像, 均在 NX 原生构建 (不带 `--platform`, 结果即 arm64); 镜像只在 NX 本地构建与使用, 不推送到 registry:
+构建 Jazzy 镜像与 CUDA 测试镜像, 均在 NX 原生构建 (不带 `--platform`, 结果即 arm64); 镜像只在 NX 本地构建与使用, 不推送到 registry. 构建容器内的 `apt-get` 需要显式传入代理 build-arg, 否则 `apt-get update` 无法访问公网软件源:
 
 ```bash
 cd ~/TurtleBot3_TX2NX_ws
-docker build -t jazzy_minimal:arm64 -f docker/jazzy_minimal/Dockerfile .
-docker build -f docker/cuda_test/Dockerfile -t cuda_test .
+docker build \
+  --build-arg HTTP_PROXY=http://192.168.60.1:7897 \
+  --build-arg HTTPS_PROXY=http://192.168.60.1:7897 \
+  --build-arg http_proxy=http://192.168.60.1:7897 \
+  --build-arg https_proxy=http://192.168.60.1:7897 \
+  --build-arg NO_PROXY=localhost,127.0.0.1,::1 \
+  -t jazzy_minimal:arm64 -f docker/jazzy_minimal/Dockerfile .
+docker build \
+  --build-arg HTTP_PROXY=http://192.168.60.1:7897 \
+  --build-arg HTTPS_PROXY=http://192.168.60.1:7897 \
+  --build-arg http_proxy=http://192.168.60.1:7897 \
+  --build-arg https_proxy=http://192.168.60.1:7897 \
+  --build-arg NO_PROXY=localhost,127.0.0.1,::1 \
+  -f docker/cuda_test/Dockerfile -t cuda_test .
 ```
 
 开发迭代用挂载源码在容器内 `colcon build`, 不把源码与中间产物写入镜像; 仅在生成正式镜像时执行 `docker build`.

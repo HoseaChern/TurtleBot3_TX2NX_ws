@@ -117,3 +117,24 @@ g++ ... -idirafter /opt/host-include -idirafter /opt/cuda-include
 原因: 远程路径中的通配符由远端 shell 展开; 加引号后原样传给远端 rsync, 远端 rsync 按字面路径查找, 不展开 `*`.
 
 处置: 拉取远端目录后在本地筛选, 或用本地 `--include`/`--exclude` 过滤器匹配; 例如 `rsync -avz -e ssh --include '2026-12-17-m1-nx-*.log' --exclude '*' 'changli@192.168.60.2:~/TurtleBot3_TX2NX_ws/experiments/run/' experiments/run/`.
+
+## 5. 容器构建与 apt
+
+### 5.1 `docker build` 中 `apt-get update` 全部输出 `Ign`
+
+现象: 构建 `jazzy_minimal:arm64` 时 `apt-get update` 对 `archive.ubuntu.com`, `security.ubuntu.com`, `packages.ros.org` 全部输出 `Ign:` 后报解析或连接失败.
+
+原因: `docker build` 的 `RUN apt-get` 在构建容器内执行, 不会自动使用 NX 宿主 shell 的代理变量; 仅配置 `dockerd` 代理只保证镜像拉取, 不保证构建容器内 `apt` 走 HTTP 代理. NX 只有直连链路, 容器内无法解析公网域名时表现为全部 `Ign`.
+
+处置:
+
+1. 检查 PC 侧 Clash 已启动, 监听 `0.0.0.0:7897`; NX 到 `192.168.60.1:7897` 可访问.
+2. 构建命令显式传入 HTTP/HTTPS 代理 build-arg (大小写各一组), 具体见 `M1/reproduction.md` 与 `M2/reproduction.md` 的 `docker build` 命令.
+3. 验证代理链路:
+
+```bash
+curl -sI -x http://192.168.60.1:7897 http://archive.ubuntu.com/ubuntu/ | head -n 1
+curl -sI -x http://192.168.60.1:7897 https://packages.ros.org/ros2/ubuntu/ | head -n 1
+```
+
+若返回 HTTP 响应头, 则构建容器经同样代理可访问软件源.
