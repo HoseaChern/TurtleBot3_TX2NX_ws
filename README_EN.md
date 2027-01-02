@@ -32,16 +32,16 @@ TurtleBot3_TX2NX_ws/
 ## Documentation
 
 - `docs/index.md`: reading path and document conventions.
-- `docs/design.md`: research positioning, architecture and design rationale.
+- `docs/design.md`: goals, architecture and design rationale.
 - `docs/M1/reproduction.md`: M1 material preparation, first-time deployment and build commands, including overwriting operations.
 - `docs/M1/revalidation.md`: M1 repeated validation, prerequisite recovery and validation commands.
-- `docs/M2/reproduction.md`: M2 host and sensor hardware external interface plan and reproduction steps.
-- `docs/M2/experiments.md`: M2 measured results and log index.
-- `docs/M3/reproduction.md`: M3 semantic detection node interface, build and experiment plan.
-- `docs/M3/experiments.md`: M3 detection node measured results and log index.
 - `docs/M1/experiments.md`: M1 measured values and log index.
+- `docs/M2/reproduction.md`: M2 external interfaces, driver build and data exchange experiments.
+- `docs/M2/experiments.md`: M2 measured results and log index.
+- `docs/M3/reproduction.md`: M3 detection node interface, build and experiment commands.
+- `docs/M3/experiments.md`: M3 measured results and log index.
 - `docs/troubleshooting.md`: faults and diagnosis.
-- `docs/references.md`: hardware reference material.
+- `docs/references.md`: literature and hardware references.
 
 ## Quick check
 

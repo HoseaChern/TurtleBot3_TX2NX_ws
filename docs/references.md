@@ -1,8 +1,109 @@
-# 硬件参考资料
+# 参考文献
 
-本文记录与外部接口有关的硬件规格, 不涉及模块内部电路. 资料访问日期为 2026-12-17.
+文献与硬件资料按编号排列.
 
-## [H1] NVIDIA Jetson TX2 NX System-on-Module Data Sheet
+## [1] 面向动态环境的巡检机器人轻量级语义视觉 SLAM 框架
+
+H. Yu, Y. Li, L. Xiao, and J. Zhou, "A lightweight semantic visual simultaneous localization and mapping framework for inspection robots in dynamic environments," *Journal of Electronics & Information Technology*, vol. 47, no. 10, pp. 3979-3992, 2025, doi: 10.11999/JEIT250301.
+
+- 方法: 在 ORB-SLAM3 跟踪线程中集成轻量语义分割网络 DHSR-YOLOSeg, 该网络基于 YOLOv11n-seg, 引入 DyCANet, DynamicConv 与 RSCS Head, 并使用语义掩码剔除动态特征点.
+- 实验: 在 COCO 与 KITTI 上, 与 Mask R-CNN, YOLOv5n-seg, YOLOv8n-seg, YOLOv11n-seg, DynaSLAM 与 DS-SLAM 对比.
+- 指标: 参数量, GFLOPs, mAP50, 推理帧率, 轨迹 RMSE 与每帧处理时间.
+- 关键数值: 参数量 1.45M, 较 YOLOv11n-seg 降低 48.9%; GFLOPs 4.49; mAP50 0.51; KITTI 帧率 60.19 FPS; 平均 RMSE 较 ORB-SLAM3 降低 8.78%; 每帧处理时间 48.86 ms.
+
+## [2] Build Once, Monitor Continuously: Persistent Semantic Mapping via Autonomous Exploration and Open-Vocabulary Object Updates
+
+S. H. Allu, I. Kadosh, T. Summers, and Y. Xiang, "Build once, monitor continuously: Persistent semantic mapping via autonomous exploration and open-vocabulary object updates," in *Proc. IROS 2026 WORLDS Workshop*, 2026, arXiv:2409.15493.
+
+- 方法: 两阶段系统. 第一阶段使用带动态搜索窗口的前沿探索 (DWFE) 与 GMapping 构建 2D 占据栅格; 第二阶段在已建图上使用 AMCL 重定位, 以开放词汇检测 GroundingDINO 与可提示分割 MobileSAM 构建语义物体图, 并按类别与距离关联规则更新语义层.
+- 关键数值: 环境 A 探索 2250 poses, 历时 150min, 重访 35min; 环境 B 212 poses, 历时 4min, 重访 2min; F1 约 0.75 至 1.0; 与 Khronos 对比, 21 FPS 时为 86 对 87, 30 FPS 时为 79 对 3.
+- 结论: 几何建图一次与语义层轻量更新分离的结构对应持续巡检语义更新; 其关联阈值 0.7m 与检测阈值 0.75 可作为参数起点; 其纯几何前沿探索可作为语义增强探索的对照基线.
+
+## [3] SlideSLAM: Sparse, Lightweight, Decentralized Metric-Semantic SLAM for Multirobot Navigation
+
+X. Liu, J. Lei, A. Prabhu, Y. Tao, I. Spasojevic, P. Chaudhari, N. Atanasov, and V. Kumar, "SlideSLAM: Sparse, lightweight, decentralized metric-semantic SLAM for multirobot navigation," *IEEE Transactions on Robotics*, vol. 41, pp. 6529-6548, 2025, doi: 10.1109/TRO.2025.3629786.
+
+- 方法: 实时去中心化度量-语义 SLAM, 异构机器人团队协作构建物体级度量-语义地图.
+- 结论: 稀疏物体级语义表示可降低语义地图维护开销; 该工作将语义信息用于位姿与回环, 与语义驱动探索的用途不同, 可作为语义地图表示方式的参考.
+
+## [4] Understanding while Exploring: Semantics-driven Active Mapping
+
+L. Chen, H. Zhan, H. Yin, Y. Xu, and P. Mordohai, "Understanding while exploring: Semantics-driven active mapping," in *Advances in Neural Information Processing Systems (NeurIPS)*, 2025, arXiv:2506.00225.
+
+- 方法: 主动语义建图框架; 在执行前预测潜在观测的信息量, 使机器人策略性选择最有益视角.
+- 结论: 预测信息量的思路可简化为语义信息增益函数, 无需完整复现复杂策略网络.
+
+## [5] SeGuE: Semantic Guided Exploration for Mobile Robots
+
+C. Simons, A. Samanta, A. K. Roy-Chowdhury, and K. Karydis, "SeGuE: Semantic guided exploration for mobile robots," in *Proc. 2025 IEEE 21st International Conference on Automation Science and Engineering (CASE)*, 2025, pp. 2254-2259, doi: 10.1109/CASE58245.2025.11163756. arXiv:2504.03629.
+
+- 方法: 下一最佳视角语义探索; 使用语义特征的预测熵与归一化项构造评分 $s(x)=H(g(x))/H(\mathcal{U}(M))$, 结合可见性掩码与特征收敛跟踪; 采用均匀与重要性两种位姿采样.
+- 指标: 语义地图覆盖率, 平均熵; 与前沿探索, RRG-NBV 与 No Score 基线对比.
+- 结论: 语义评分公式与覆盖率, 平均熵指标可直接借用, 是语义增强探索的相近参照; 其计算平台算力高于 TX2 NX, 需要评估实时性.
+
+## [6] SEA: Semantic Map Prediction for Active Exploration of Uncertain Areas
+
+H. Ding, X. Liang, Y. Fang, Y. Wu, J. Shi, J. Huo, W. Li, J. Wu, Y.-K. Lai, and Y. Gao, "SEA: Semantic map prediction for active exploration of uncertain areas," arXiv:2510.19766, 2025.
+
+- 方法: 语义地图预测与分层强化学习 (SAC) 探索; 进行局部地图补全与置信度估计, 以预测与实际的差异引导探索.
+- 结论: 预测不确定区域的思想可用规则或信息增益替代强化学习实现; 其 ASC 类指标可作为探索覆盖度评价的参考.
+
+## [7] An Adaptive Inspection Planning Approach Towards Routine Monitoring in Uncertain Environments
+
+V. Kottayam Viswanathan, Y. Bai, S. Fredriksson, S. Satpute, C. Kanellakis, and G. Nikolakopoulos, "An adaptive inspection planning approach towards routine monitoring in uncertain environments," in *Proc. IEEE International Conference on Robotics and Automation (ICRA)*, 2026, arXiv:2510.24554.
+
+- 方法: 分层巡检框架; 基于历史地图生成全局视点计划; 使用实时点云进行局部视点重规划; 以 Fréchet 距离度量全局路径与局部路径偏差, 超过阈值 $\Gamma_t$ 时触发重规划; 使用 SA-TSP 对视点排序.
+- 结论: 全局计划加局部重规划的结构与 Fréchet 偏差判据可用于任务队列可达性重评估; 该场景基于已知先验地图, 与未知环境中的边探索边规划构成差异.
+
+## [8] Time-bounded planning with uncertain task duration distributions
+
+M. Staniaszek, L. Brudermüller, Y. You, R. Bhattacharyya, B. Lacerda, and N. Hawes, "Time-bounded planning with uncertain task duration distributions," *Robotics and Autonomous Systems*, vol. 186, p. 104926, 2025, doi: 10.1016/j.robot.2025.104926.
+
+- 方法: 在时间约束下处理不确定任务持续时间分布, 对多个位置进行奖励收集规划.
+- 价值: 任务队列存在时间窗或耗时不确定时, 可借鉴其不确定性建模方法处理优先级与重试策略.
+
+## [9] Time-aware Costmap for Smoother and Less Disruptive AMR Navigation With ROS 2
+
+J. Chae, H. Seo, S. Lee, and K.-J. Park, "Time-aware costmap for smoother and less disruptive AMR navigation with ROS 2," *International Journal of Control, Automation and Systems*, vol. 23, no. 12, 2025, doi: 10.1007/s12555-025-0558-8.
+
+- 方法: 利用动态障碍频繁占据区域的信息, 以自定义图层插件形式集成到全局代价地图中.
+- 结论: 时间感知图层可移植到分层代价地图的时间先验层设计.
+
+## [10] From issues to routes: A cooperative costmap with lifelong learning for Multi-AMR navigation
+
+J. Chae, S. Lee, H. Seo, and K.-J. Park, "From issues to routes: A cooperative costmap with lifelong learning for multi-AMR navigation," *Journal of Industrial Information Integration*, vol. 48, 2025, doi: 10.1016/j.jii.2025.100941.
+
+- 方法: 多 AMR 路径规划框架, 基于协同代价地图与终身学习; 建模障碍物时间影响, 支持预测性路径规划.
+- 关键数值: 仿真中任务吞吐量提升最高 18.0%, 平均旅行时间减少最高 30.1%.
+- 结论: 区分持久障碍与临时障碍并做预测性路径规划的思路可用于动态层与时间先验层设计.
+
+## [11] Online Robot Navigation and Manipulation with Distilled Vision-Language Models
+
+K. Liu, X. Zheng, C. Wang, H. Wang, M. Liu, and K. Tang, "Online robot navigation and manipulation with distilled vision-language models," in *Proc. 2024 IEEE International Conference on Robotics and Automation (ICRA)*, 2024, arXiv:2401.17083.
+
+- 方法: 通过蒸馏策略在 NVIDIA TX2 或 Xavier NX 等边缘设备上实现轻量化推理, 用于自主导航.
+- 价值: 面向 TX2/Xavier NX 的轻量化推理与部署经验可用于 YOLO TensorRT 部署与边缘算力分配.
+
+## [12] Implementation of Firmware Based on Real-Time Operating System for Small Size League Robot
+
+A. Freiberger, M. R. O. A. Maximo, and D. Loubach, "Implementation of firmware based on real-time operating system for small size league robot," in *Proc. 2024 Brazilian Symp. Robotics (SBR) and 2024 Workshop on Robotics in Education (WRE)*, 2024, pp. 133-138.
+
+- 方法: 在 STM32H753BI 上使用 FreeRTOS, CMSIS V2, 抢占式调度, 1 ms tick, 固定优先级与 8 个任务; PI 速度环在编码器反馈下为 1 kHz, 在霍尔反馈下为 200 Hz; 踢球放电 4 ms, 冷却 2.5 至 3 s.
+- 价值: 任务优先级划分, 确定性时序保障与故障处理组织方式可作为下位机固件设计参考.
+
+## [13] 复杂空间机器人自主测绘的现状与挑战
+
+B. Yang, J. Li, and Q. Li, "Autonomous robotic mapping for complex spaces: Progress, challenges and future perspectives," (in Chinese) *Geomatics and Information Science of Wuhan University*, vol. 51, no. 9, pp. 1878-1890, 2026, doi: 10.13203/j.whugis20260282.
+
+- 方法: 综述研究; 构建高质量三维观测, 空间与语义地图构建, 认知反馈决策的闭环体系; 从观测质量控制, 建图与语义认知, 协同驱动探索三方面梳理.
+- 结论: 语义理解多作为地图标注, 尚未有效反馈至探索决策与任务级路径规划; 几何建图与语义认知融合不足.
+- 价值: 该综述指出语义反馈探索的缺口, 可作为研究空白判断与创新点定位的依据.
+
+## 硬件器件参考
+
+本节的硬件资料只记录与外部接口有关的规格, 不涉及模块内部电路. 资料访问日期为 2026-12-17.
+
+### [H1] NVIDIA Jetson TX2 NX System-on-Module Data Sheet
 
 NVIDIA, *Jetson TX2 NX System-on-Module Data Sheet*, DA-10182-001, v1.5. <https://developer.nvidia.com/downloads/jetson-tx2-nx-system-module-data-sheet>
 
@@ -10,7 +111,7 @@ NVIDIA, *Jetson TX2 NX System-on-Module Data Sheet*, DA-10182-001, v1.5. <https:
 - 模块对外接口由载板引出: USB 3.0 Gen1 x1 与 USB 2.0 x3, 千兆以太网 MAC, PCIe Gen2 x1+x2, UART x3.
 - 外部供电与连接器形态由载板决定; 载板输入电压与连接器极性以载板手册或铭牌为准.
 
-## [H2] 现有 Jetson TX2 NX 开发套件使用手册
+### [H2] 现有 Jetson TX2 NX 开发套件使用手册
 
 Waveshare, *JETSON-TX2-NX-DEV-KIT Wiki*; Twowin, *Jetson TX2 NX 开发套件使用手册/User Guide*. <https://www.waveshare.com/wiki/JETSON-TX2-NX-DEV-KIT>, <https://twowinit.com/web/userfiles/articlefile/userguide/Jetson-tx2-nx-E5-9B-BD-E4-BA-A7-E5-A5-97-E4-BB-B6-E4-BD-BF-E7-94-A8-E6-89-8B-E5-86-8C.pdf>
 
@@ -18,7 +119,7 @@ Waveshare, *JETSON-TX2-NX-DEV-KIT Wiki*; Twowin, *Jetson TX2 NX 开发套件使�
 - 外部接口: Gigabit Ethernet RJ45 x1; USB 3.0 Type-A x4 (共 5Gbps 带宽, 标称 5V/1A); Micro-USB x1; M.2 Key M NVMe x1; HDMI/DP 输出; 40pin GPIO.
 - 19V 处于该套件 DC 输入上限, 接入前必须核实实际载板铭牌与允许输入范围.
 
-## [H3] Intel RealSense Camera 400 Series Product Family Datasheet
+### [H3] Intel RealSense Camera 400 Series Product Family Datasheet
 
 Intel, *Intel RealSense Camera 400 Series Product Family Datasheet*, October 2024. <https://www.realsenseai.com/wp-content/uploads/2024/10/Intel-RealSense-D400-Series-Datasheet-October-2024.pdf>
 
@@ -26,7 +127,7 @@ Intel, *Intel RealSense Camera 400 Series Product Family Datasheet*, October 202
 - 供电来自 USB VBUS, 无需外部独立电源.
 - 具有安装孔与机械尺寸, 线缆需支持 USB 3.0 数据传输.
 
-## [H4] SLAMTEC RPLIDAR A1 Development Kit User Manual
+### [H4] SLAMTEC RPLIDAR A1 Development Kit User Manual
 
 SLAMTEC, *RPLIDAR A1 Development Kit User Manual*, LM108 v2.1. <https://files.seeedstudio.com/wiki/robotics/Sensor/Lidar/slamtec/LM108_SLAMTEC_rplidarkit_usermanual_A1M8_v2.1_cn.pdf>
 
@@ -35,7 +136,7 @@ SLAMTEC, *RPLIDAR A1 Development Kit User Manual*, LM108 v2.1. <https://files.se
 - USB 适配器由 USB 5V 供电, 内部 CP2102 实现 UART 转 USB; 适配器侧无需另接电源.
 - RPLIDAR 模组供电由适配器提供: 扫描电机典型 5V (5 至 9V), 测距核心 5V (4.9 至 5.5V); 不直接接 NX GPIO.
 
-## [H5] ROBOTIS OpenCR1.0 与 TurtleBot3 硬件说明
+### [H5] ROBOTIS OpenCR1.0 与 TurtleBot3 硬件说明
 
 ROBOTIS, *OpenCR1.0 e-Manual*; *OpenCR-Hardware* (Schematic/BOM/PCB); *TurtleBot3 Features*. <https://docs.robotis.com/docs/parts/controller/opencr10>, <https://github.com/ROBOTIS-GIT/OpenCR-Hardware>, <https://docs.robotis.com/docs/systems/turtlebot3/features/>
 
@@ -43,7 +144,7 @@ ROBOTIS, *OpenCR1.0 e-Manual*; *OpenCR-Hardware* (Schematic/BOM/PCB); *TurtleBot
 - 外部供电: USB 5V VBUS, 或 5 至 24V 电池/SMPS 输入; 输出 12V@1A, 5V@4A, 3.3V@800mA, 12V 与 5V 总功率不超过 55W.
 - 当前底盘未预留 OpenCR 独立供电支路; OpenCR 供电接口另行安排.
 
-## [H6] Intel RealSense ROS 2 Wrapper
+### [H6] Intel RealSense ROS 2 Wrapper
 
 Intel RealSense, *realsense-ros ROS 2 Wrapper README*. <https://github.com/realsenseai/realsense-ros/>
 
@@ -51,7 +152,7 @@ Intel RealSense, *realsense-ros ROS 2 Wrapper README*. <https://github.com/reals
 - 启动: `ros2 launch realsense2_camera rs_launch.py`; 正常启动日志包含 `RealSense Node Is Up!`.
 - 默认发布彩色与深度图像话题, Jazzy 下常见命名空间为 `/camera/camera/...`, 以 `ros2 topic list` 实际输出为准.
 
-## [H7] ROS 2 Jazzy RPLIDAR Driver
+### [H7] ROS 2 Jazzy RPLIDAR Driver
 
 ROS Index, *rplidar_ros package overview*. <https://index.ros.org/p/rplidar_ros/>
 

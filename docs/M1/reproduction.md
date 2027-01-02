@@ -1,28 +1,26 @@
 # M1 环境与工具链基线: 首次部署与重建
 
-本文只记录 M1 阶段的材料准备, 首次部署与重建操作 (构建型). 验证与重复验证命令见同目录 `revalidation.md`; M1 目标与判据见 `../design.md` 第 5 节, 实测数值与日志索引见 `experiments.md`, 故障处置见 `../troubleshooting.md`.
+本文记录 M1 阶段的材料准备, 首次部署与重建操作. 操作均为构建型, 不捕获日志; 验证与日志归档见同目录 `revalidation.md` 与 `experiments.md`, 目标与判据见 `../design.md` 第 5 节, 故障处置见 `../troubleshooting.md`.
 
-注意: 本文包含覆写型指令 (分区表清空, 文件系统格式化, Docker 数据目录迁移, 软件包重装等). 只有在首次部署或明确重建时才能执行本文; 日常复核与重复验证只使用 `revalidation.md`, 不得从本文开头逐段重跑.
+本文命令会清空 NVMe 分区表, 删除旧 Docker 数据目录并重装软件包, 只在首次部署或明确重建时按 M1.2 至 M1.5 顺序执行; 日常复核执行 `revalidation.md`.
 
-约定: PC 与 NX 的登录用户名均为 `changli`; 直连网段为 `192.168.60.0/24`, PC 侧 `192.168.60.1`, NX 侧 `192.168.60.2`; 仓库路径 PC 侧为 `~/Documents/TurtleBot3_TX2NX_ws`, NX 侧为 `~/TurtleBot3_TX2NX_ws`.
-
-本文的操作均为构建型操作, 不捕获日志; 其成功由 `revalidation.md` 中对应的验证项与日志侧面证明. 验证日志的输出, 命名与归档规则见 `experiments.md`.
+约定: PC 与 NX 登录用户名均为 `changli`; 直连网段 `192.168.60.0/24`, PC 侧 `192.168.60.1`, NX 侧 `192.168.60.2`; 仓库路径 PC 侧 `~/Documents/TurtleBot3_TX2NX_ws`, NX 侧 `~/TurtleBot3_TX2NX_ws`.
 
 ## M1.1 开始前准备
 
 ### M1.1.1 材料
 
-| 编号 | 材料 | 规格或说明 | 数量 | 用途 |
-| --- | --- | --- | --- | --- |
-| M1-H01 | PC | Ubuntu 24.04 amd64, 有线网卡 `enp8s0`, 无线网卡 `wlp14s0`, ROS 2 Jazzy, `uv`, Clash Verge | 1 | 编码, 训练, 同步与代理出口 |
-| M1-H02 | NX | Jetson TX2 NX, JetPack 4.6.6, Ubuntu 18.04 aarch64, 4GB 内存, 原装电源适配器 | 1 | 原生编译与推理 |
-| M1-H03 | 外接 NVMe SSD | 安装于 NX, 用于 Docker 数据目录与 swap | 1 | 镜像与数据存储 |
-| M1-H04 | 千兆以太网线 | 连接 PC `enp8s0` 与 NX `eth0` | 1 | 点对点直连, `rsync` 与代理链路 |
-| M1-H05 | 本地操作外设 | NX 显示, 键盘, 鼠标; 或可用的现有 SSH 通道 | 1 套 | 首次配置 NX 与排查网络 |
-| M1-H06 | NGC 账号 | 可用的 API Key | 1 | 拉取 `nvcr.io/nvidia/l4t-base:r32.7.1` |
-| M1-H07 | YOLOv8n ONNX 模型 | PC 侧 `models/yolov8n.onnx`, 或由 `scripts/export_onnx.py` 导出 | 1 | TensorRT engine 转换与推理验证 |
+| 编号   | 材料              | 规格或说明                                                                                | 数量 | 用途                                   |
+| ------ | ----------------- | ----------------------------------------------------------------------------------------- | ---- | -------------------------------------- |
+| M1-H01 | PC                | Ubuntu 24.04 amd64, 有线网卡 `enp8s0`, 无线网卡 `wlp14s0`, ROS 2 Jazzy, `uv`, Clash Verge | 1    | 编码, 训练, 同步与代理出口             |
+| M1-H02 | NX                | Jetson TX2 NX, JetPack 4.6.6, Ubuntu 18.04 aarch64, 4GB 内存, 原装电源适配器              | 1    | 原生编译与推理                         |
+| M1-H03 | 外接 NVMe SSD     | 安装于 NX, 用于 Docker 数据目录与 swap                                                    | 1    | 镜像与数据存储                         |
+| M1-H04 | 千兆以太网线      | 连接 PC `enp8s0` 与 NX `eth0`                                                             | 1    | 点对点直连, `rsync` 与代理链路         |
+| M1-H05 | 本地操作外设      | NX 显示, 键盘, 鼠标; 或可用的现有 SSH 通道                                                | 1 套 | 首次配置 NX 与排查网络                 |
+| M1-H06 | NGC 账号          | 可用的 API Key                                                                            | 1    | 拉取 `nvcr.io/nvidia/l4t-base:r32.7.1` |
+| M1-H07 | YOLOv8n ONNX 模型 | PC 侧 `models/yolov8n.onnx`, 或由 `scripts/export_onnx.py` 导出                           | 1    | TensorRT engine 转换与推理验证         |
 
-M1 不使用 RealSense D435, LiDAR, STM32F746 开发板, TurtleBot3 底盘与电机接线; 这些器材不属于 M1.
+M1 只涉及 PC, NX, 外接 NVMe 与以太网连接, 不涉及其他硬件.
 
 ### M1.1.2 事先准备
 
@@ -30,7 +28,7 @@ M1 不使用 RealSense D435, LiDAR, STM32F746 开发板, TurtleBot3 底盘与电
 2. 确认 NVMe 中没有需要保留的数据; M1.3 的 `parted mklabel` 会清空分区表.
 3. 启动 PC, 登录后先启动 Clash Verge, 开启 Allow LAN, 使代理监听 `0.0.0.0:7897`, 保持 Wi-Fi 联网用于访问外网; 然后打开终端模拟器执行后续命令. 代理必须先于终端模拟器启动.
 4. 启动 NX, 接入原装电源, 登录 Ubuntu 18.04; 若 SSH 尚未启用, 先用本地外设完成 M1.2 的 SSH 配置; 用 `ip -br link` 确认网口为 `eth0`.
-5. 确认 PC 侧 `models/yolov8n.onnx` 存在; 若不存在, 在 PC 的 `uv` Python 环境执行 `python scripts/export_onnx.py` (构建型, 不归档日志).
+5. 确认 PC 侧 `models/yolov8n.onnx` 存在; 若不存在, 在 PC 的 `uv` Python 环境执行 `python scripts/export_onnx.py`.
 6. 记录 PC 与 NX 当前状态; 后续凡是设备, 接线或阶段切换, 均在对应小节开头重新确认准备条件.
 
 ### M1.1.3 执行约定
@@ -45,7 +43,7 @@ M1 不使用 RealSense D435, LiDAR, STM32F746 开发板, TurtleBot3 底盘与电
 
 <a id="m1-2-1"></a>
 
-### M1.2.1 配置 (构建型, 不归档日志)
+### M1.2.1 配置
 
 PC 端使用板载网卡 `enp8s0`, Wi-Fi (`wlp14s0`) 保持用于上网与代理:
 
@@ -86,13 +84,11 @@ sudo apt-get install -y iperf3
 
 准备: M1.2 已完成; NX 本地终端可用; NVMe 无有用数据; PC 的 Clash Verge 已开启 Allow LAN; 已准备 NGC API Key; 以下配置除特别说明外均在 NX 执行.
 
-注意: M1.3.1 的 `parted mklabel` 与 `mkfs.ext4` 会清空 NVMe; M1.3.4 的 `rm -rf /var/lib/docker` 会删除宿主机旧 Docker 数据目录. 仅在首次部署或确认重建时执行.
-
 <a id="m1-3-1"></a>
 
-### M1.3.1 磁盘与 Swap (构建型, 不归档日志)
+### M1.3.1 磁盘与 Swap
 
-先确认磁盘无有用数据, `mklabel` 会清空分区表; 若该盘已按本文挂载并正在使用, 跳过 M1.3.1:
+`parted mklabel` 与 `mkfs.ext4` 会清空 `/dev/nvme0n1` 分区表与数据; 若该盘已按本文挂载并正在使用, 跳过 M1.3.1:
 
 ```bash
 lsblk
@@ -143,7 +139,7 @@ sudo swapon /mnt/nvme0n1p1/16GB.swap
 
 <a id="m1-3-2"></a>
 
-### M1.3.2 Docker 与 NVIDIA Runtime (构建型, 不归档日志)
+### M1.3.2 Docker 与 NVIDIA Runtime
 
 探测现状:
 
@@ -181,18 +177,16 @@ sudo docker info | grep -iE 'Default Runtime|Runtimes'
 sudo usermod -aG docker $USER
 ```
 
-容器镜像声明 GPU 可见性:
+容器镜像声明 GPU 可见性; 不声明时 NVIDIA runtime 默认不挂载设备与库, NGC 的 l4t 镜像内置这些变量:
 
 ```dockerfile
 ENV NVIDIA_VISIBLE_DEVICES=all
 ENV NVIDIA_DRIVER_CAPABILITIES=all
 ```
 
-如果不声明, NVIDIA runtime 默认不挂载设备与库; NGC 的 l4t 镜像内置这些变量, 普通镜像没有.
-
 <a id="m1-3-3"></a>
 
-### M1.3.3 TensorRT 8.2 (构建型, 不归档日志)
+### M1.3.3 TensorRT 8.2
 
 JetPack 4.6 的 TensorRT 不必然随系统自带, 先确认:
 
@@ -229,7 +223,7 @@ sudo systemctl restart docker
 
 <a id="m1-3-4"></a>
 
-### M1.3.4 数据目录迁移 (构建型, 不归档日志)
+### M1.3.4 数据目录迁移
 
 在拉取大量镜像前迁移. 停止服务后复制:
 
@@ -264,16 +258,16 @@ sudo rm -rf /var/lib/docker
 
 <a id="m1-3-5"></a>
 
-### M1.3.5 代理 (构建型, 不归档日志)
+### M1.3.5 代理
 
 NX 不安装 Clash Verge Rev (arm64 构建已被上游移除, 且其要求 Ubuntu 20.04 以上). NX 复用 PC 的 Clash 代理, 地址取 PC 直连网卡 IP `192.168.60.1`, 因为代理流量经直连链路到达 PC, 再由 PC 的 Wi-Fi 出口访问外网. 不要填 PC 的 Wi-Fi IP, NX 经直连链路访问不到该网段.
 
 代理分两类, 读取位置不同:
 
-| 操作 | 读取代理的位置 |
-| --- | --- |
+| 操作                                               | 读取代理的位置                                              |
+| -------------------------------------------------- | ----------------------------------------------------------- |
 | `docker login`, `docker manifest`, `docker buildx` | CLI 进程的环境变量, 或 `~/.docker/config.json` 的 `proxies` |
-| `docker pull`, `docker run` 拉取镜像 | `dockerd` 的 systemd drop-in |
+| `docker pull`, `docker run` 拉取镜像               | `dockerd` 的 systemd drop-in                                |
 
 Go 解析代理时大写优先, 四个变量都应设置. 让 `dockerd` 长期走代理:
 
@@ -300,11 +294,9 @@ sudo systemctl restart docker
 
 准备: M1.2 与 M1.3 已完成; NX 的 SSH 服务与直连链路可用; PC 侧 ROS 2 Jazzy 已安装于 `/opt/ros/jazzy`; PC 不安装 Docker; 以下配置在 PC 执行.
 
-注意: 首次部署时先完成本节同步, 再在 NX 上使用仓库内文档与 Dockerfile. 重复验证前的同步命令与前置恢复见 `revalidation.md` 第 1 节.
-
 <a id="m1-4-1"></a>
 
-### M1.4.1 PC 环境与同步 (构建型, 不归档日志)
+### M1.4.1 PC 环境与同步
 
 1. 编码: VSCode 加本地 ROS 2 Jazzy (`/opt/ros/jazzy`); 在 C/C++ 配置中把 `/opt/ros/jazzy/include/**` 加入 `includePath`.
 2. 训练: `uv` 管理的 Python 3.12 环境, 含 PyTorch cu128 与 Ultralytics.
@@ -344,11 +336,9 @@ PC 本地编译验证 (构建型):
 
 ```bash
 cd ~/Documents/TurtleBot3_TX2NX_ws
-source /opt/ros/jazzy/setup.bash
+source /opt/ros/jazzy/setup.sh
 colcon build --packages-select minimal_test
 ```
-
-若 PC 当前 shell 为 zsh, 上述命令中的 `/opt/ros/jazzy/setup.bash` 必须替换为 `/opt/ros/jazzy/setup.zsh`; 后续加载工作区时 `install/setup.bash` 也必须替换为 `install/setup.zsh`. 只有 bash 使用 `.bash`.
 
 NX 上创建同名工作区:
 
@@ -381,29 +371,11 @@ rsync -avz -e ssh models/ \
 
 ## M1.5 镜像与 engine 构建
 
-准备: M1.2 至 M1.4 已完成; PC 的 Clash Verge 已启动; NGC API Key 可用; NX 磁盘空间充足; NX 的 Docker 数据目录位于 NVMe; 以下构建在 NX 执行, PC 仅执行 ONNX 导出 (若模型不存在).
-
-注意: `docker build` 会使用同名标签重建镜像, `trtexec --saveEngine` 会覆盖同名 engine; 仅在镜像或 engine 缺失, 或确认需要重建时执行 M1.5.1.
+准备: M1.2 至 M1.4 已完成, NX 上已有 `models/yolov8n.onnx`; PC 的 Clash Verge 已启动; NGC API Key 可用; NX 磁盘空间充足; NX 的 Docker 数据目录位于 NVMe; 以下构建在 NX 执行. `docker build` 会重建同名镜像, `trtexec --saveEngine` 会覆盖同名 engine, 仅在产物缺失或确认重建时执行.
 
 <a id="m1-5-1"></a>
 
-### M1.5.1 镜像与 engine 构建 (构建型, 不归档日志)
-
-PC 导出 ONNX (若 `models/yolov8n.onnx` 不存在):
-
-```bash
-cd ~/Documents/TurtleBot3_TX2NX_ws
-python scripts/export_onnx.py
-rsync -avz --delete -e ssh \
-  --exclude 'build' --exclude 'install' --exclude 'log' \
-  --exclude 'experiments/run' --exclude 'experiments/logs' \
-  --exclude 'models' \
-  ./ changli@192.168.60.2:~/TurtleBot3_TX2NX_ws/
-
-ssh changli@192.168.60.2 'mkdir -p ~/TurtleBot3_TX2NX_ws/models'
-rsync -avz -e ssh models/ \
-  changli@192.168.60.2:~/TurtleBot3_TX2NX_ws/models/
-```
+### M1.5.1 镜像与 engine 构建
 
 NX 登录 NGC (用户名固定 `$oauthtoken`, 密码为账号设置中生成的 API Key):
 
@@ -412,7 +384,7 @@ echo '<NGC_API_KEY>' | docker login nvcr.io -u '$oauthtoken' --password-stdin
 docker pull nvcr.io/nvidia/l4t-base:r32.7.1
 ```
 
-构建 Jazzy 镜像与 CUDA 测试镜像, 均在 NX 原生构建 (不带 `--platform`, 结果即 arm64); 镜像只在 NX 本地构建与使用, 不推送到 registry. 构建容器内的 `apt-get` 需要显式传入代理 build-arg, 否则 `apt-get update` 无法访问公网软件源:
+构建 Jazzy 镜像与 CUDA 测试镜像, 均在 NX 原生构建 (不带 `--platform`, 结果即 arm64); 镜像只在 NX 本地构建与使用, 不推送到 registry. 若 NX 经 PC Clash 代理访问公网软件源, 使用下列代理 build-arg 构建; 若 NX 可直接访问软件源, 可省略全部 `--build-arg`:
 
 ```bash
 cd ~/TurtleBot3_TX2NX_ws
@@ -443,9 +415,11 @@ cd ~/TurtleBot3_TX2NX_ws
 
 本节构建完成后, 镜像产物, 容器环境, TensorRT 链接, Jazzy 通信, CUDA 直通与 engine 推理验证按 `revalidation.md` 的 M1.5 执行.
 
+<a id="m1-5-2"></a>
+
 ### M1.5.2 临时镜像清理
 
-在 M1 验证完成且当前没有需要保留的已停止测试容器时执行. 清理悬空镜像, 已停止容器与 M1 临时测试镜像; 保留当前使用的 `jazzy_minimal:arm64` 与 `ros:jazzy-ros-base`. 对象不存在时继续执行:
+M1 验证完成且没有需要保留的已停止测试容器时执行. 清理悬空镜像, 已停止容器与 M1 临时测试镜像, 保留当前使用的 `jazzy_minimal:arm64` 与 `ros:jazzy-ros-base`; 对象不存在时继续执行:
 
 ```bash
 docker container prune -f
@@ -455,15 +429,13 @@ docker rmi nvcr.io/nvidia/l4t-base:r32.7.1 2>/dev/null || true
 docker system df
 ```
 
-不要执行 `docker system prune -a` 或随意执行 `docker builder prune`: 会删除基础镜像或构建缓存, 使后续无代理构建重新触发软件源下载.
+不执行 `docker system prune -a` 或 `docker builder prune`, 避免删除基础镜像与构建缓存.
 
 ## M1.6 首次部署完成条件
-
-首次部署按 M1.1 材料与事先准备, M1.2 网络直连配置, M1.3 NX 系统, TensorRT 与容器运行时配置, M1.4 PC 环境与第一次同步, M1.5 镜像与 engine 构建的顺序执行, 完成后按 `revalidation.md` 执行全部验证并归档日志.
 
 ```mermaid
 flowchart LR
   A["M1.1 材料与事先准备"] --> B["M1.2 网络直连配置"] --> C["M1.3 NX 系统, TensorRT 与容器运行时配置"] --> D["M1.4 PC 环境与第一次同步"] --> E["M1.5 镜像与 engine 构建"] --> F["按 revalidation.md 执行全部验证并归档日志"]
 ```
 
-部署完成不等于 M1 通过. 只有按 `revalidation.md` 执行全部验证型操作并通过, 且通过日志归档到 PC 的 `experiments/logs/M1/` 并更新 `experiments.md` 后, M1 才算完成. 任一验证失败时停止后续步骤, 按 `../troubleshooting.md` 记录并修复, 修复后从失败验证项重新执行.
+按 `revalidation.md` 执行全部验证并通过, 将日志归档到 PC 的 `experiments/logs/M1/` 并更新 `experiments.md` 后, M1 完成. 任一验证失败时按 `../troubleshooting.md` 记录并修复, 修复后从失败验证项重新执行.

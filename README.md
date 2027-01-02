@@ -32,16 +32,16 @@ TurtleBot3_TX2NX_ws/
 ## 文档
 
 - `docs/index.md`: 阅读路径与文档约定.
-- `docs/design.md`: 研究定位, 架构与设计依据.
+- `docs/design.md`: 目标, 架构与设计依据.
 - `docs/M1/reproduction.md`: M1 材料准备, 首次部署与构建命令, 含覆写型操作.
 - `docs/M1/revalidation.md`: M1 重复验证, 前置恢复与验证命令.
-- `docs/M2/reproduction.md`: M2 上位机与传感器硬件外部接口计划与复现步骤.
-- `docs/M2/experiments.md`: M2 实测结果与日志索引.
-- `docs/M3/reproduction.md`: M3 语义检测节点接口, 构建与实验计划.
-- `docs/M3/experiments.md`: M3 检测节点实测结果与日志索引.
 - `docs/M1/experiments.md`: M1 实测数值与日志索引.
+- `docs/M2/reproduction.md`: M2 外部接口, 驱动构建与数据交换实验.
+- `docs/M2/experiments.md`: M2 实测结果与日志索引.
+- `docs/M3/reproduction.md`: M3 检测节点接口, 构建与实验命令.
+- `docs/M3/experiments.md`: M3 实测结果与日志索引.
 - `docs/troubleshooting.md`: 故障与诊断.
-- `docs/references.md`: 硬件参考资料.
+- `docs/references.md`: 文献与硬件参考资料.
 
 ## 最短自检
 

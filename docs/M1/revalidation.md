@@ -2,7 +2,7 @@
 
 本文是 M1 全部验证型命令的唯一来源, 适用于已完成首次部署的 PC 与 NX, 也用于验证结果的重复核查. 首次部署与重建命令见同目录 `reproduction.md`; 该文件包含覆写型指令, 不得在重复验证中执行.
 
-本文的命令只做状态恢复与核查, 不包含分区, 格式化, 删除 Docker 数据目录或重装软件包的操作. 若发现某个前置配置或构建产物缺失, 停止验证并按下文明确的指引回到 `reproduction.md` 对应小节处理, 不自行执行覆写型命令.
+本文只包含状态恢复与验证命令, 不包含分区, 格式化, 删除 Docker 数据目录或重装软件包的操作. 前置配置或构建产物缺失时, 按 `reproduction.md` 对应小节补齐后再执行验证.
 
 ## 1. 运行前准备
 
@@ -27,13 +27,13 @@ sudo ip link set eth0 up
 sudo systemctl start ssh
 ```
 
-Clash 属于手动启动的应用, 不在命令行中自动拉起. 若后续验证发现 Docker 服务未运行, 只允许执行:
+若 Docker 服务未运行, 执行:
 
 ```bash
 sudo systemctl start docker
 ```
 
-不得在重复验证中执行 `reproduction.md` M1.3.4 的 Docker 数据目录迁移或 `rm -rf /var/lib/docker`. 网络恢复完成后, 网络的正式验证按第 2 节执行.
+不得执行 `reproduction.md` M1.3.4 的 Docker 数据目录迁移或 `rm -rf /var/lib/docker`.
 
 ### 1.2 校正时钟
 
@@ -78,7 +78,7 @@ rsync -avz -e ssh models/ \
 
 ### 1.4 定义日志变量
 
-以下变量在 PC 与 NX 各自用于后续验证命令, 两边都先执行. 若此前已经在同一终端执行过, 重新执行以确保日期变量存在:
+在 PC 与 NX 各自执行以下命令定义后续验证使用的日志变量:
 
 ```bash
 mkdir -p experiments/run
@@ -199,17 +199,15 @@ set -o pipefail
 
 ```bash
 cd ~/Documents/TurtleBot3_TX2NX_ws
-source /opt/ros/jazzy/setup.bash
+source /opt/ros/jazzy/setup.sh
 colcon build --packages-select minimal_test
 ```
-
-若 PC 当前 shell 为 zsh, 上述命令与下方验证命令中的 `/opt/ros/jazzy/setup.bash` 必须替换为 `/opt/ros/jazzy/setup.zsh`; 工作区 `install/setup.bash` 必须替换为 `install/setup.zsh`. 只有 bash 使用 `.bash`.
 
 PC 侧 ROS 2 与本地编译产物:
 
 ```bash
 set -o pipefail
-{ source /opt/ros/jazzy/setup.bash; source install/setup.bash; ros2 pkg prefix minimal_test; ros2 --help | head -n 3; } 2>&1 | tee "$M1_LOG_DIR/$M1_DATE-m1-pc-ros2.log"
+{ source /opt/ros/jazzy/setup.sh; source install/setup.sh; ros2 pkg prefix minimal_test; ros2 --help | head -n 3; } 2>&1 | tee "$M1_LOG_DIR/$M1_DATE-m1-pc-ros2.log"
 ```
 
 判据: 命令退出码 0, `ros2 pkg prefix minimal_test` 输出工作区 `install/minimal_test` 路径.
@@ -314,7 +312,7 @@ EOF
 
 ### 5.4 CUDA 直通
 
-构建对照: `cuda_test` 镜像构建 [M1.5.1](reproduction.md#m1-5-1).
+构建对照: `cuda_test` 镜像按 [M1.5.1](reproduction.md#m1-5-1) 构建; 执行过 [M1.5.2](reproduction.md#m1-5-2) 清理后, 先重新构建该镜像再执行本节命令.
 
 ```bash
 set -o pipefail
@@ -346,7 +344,7 @@ set -o pipefail
 /usr/src/tensorrt/bin/trtexec --loadEngine=models/yolov8n.engine --iterations=10 --avgRuns=10 2>&1 | tee "$M1_LOG_DIR/$M1_DATE-m1-trt-infer.log"
 ```
 
-判据: 退出码 0, 日志包含 GPU 计算耗时与吞吐; 记录推理帧率并对照设计 10 至 15 FPS, 若低于 10 FPS 则记录偏差并停止进入 M2.
+判据: 退出码 0, 日志包含 GPU 计算耗时与吞吐; 记录推理帧率并对照设计 10 至 15 FPS, 若低于 10 FPS 则记录偏差.
 
 ## 6. 执行顺序、日志归档与停止条件
 

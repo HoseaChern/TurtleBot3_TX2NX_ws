@@ -36,6 +36,7 @@ ROS 2 包按 `ros2 pkg create` 约定创建, 源码位于 `src/semantic_detector
 src/semantic_detector/
 ├── .clangd
 ├── CMakeLists.txt
+├── LICENSE
 ├── package.xml
 ├── config/
 │   └── detector.yaml
@@ -45,7 +46,7 @@ src/semantic_detector/
     └── detector_node.cpp
 ```
 
-`package.xml` 依赖 `rclcpp`, `sensor_msgs`, `vision_msgs`, `cv_bridge`; `detector_node.cpp` 实现图像订阅, TensorRT engine 加载与推理, 后处理及检测话题发布; `detector.launch.py` 加载 `config/detector.yaml`.
+`package.xml` 依赖 `rclcpp`, `sensor_msgs`, `vision_msgs`, `cv_bridge`; `detector_node.cpp` 实现图像订阅, TensorRT engine 加载与推理, 后处理, 检测话题与标注图像话题发布; `detector.launch.py` 加载 `config/detector.yaml`.
 
 ## M3.4 构建
 
@@ -57,7 +58,7 @@ export M3_LOG_DIR=experiments/run
 export M3_DATE=$(date +%F)
 ```
 
-在 PC 完成源码修改后按 `../M1/revalidation.md` 第 1.3 节同步到 NX; 同步不记录 M3 日志. 当 M2 已构建的 `jazzy_minimal:arm64` 已包含 `ros-jazzy-vision-msgs` 时复用该镜像, 仅当镜像依赖变更时才重建; 重建命令如下 (`Dockerfile` 内忽略 `semantic_detector`, 因为 TensorRT 头文件与库只在容器运行时挂载):
+在 PC 完成源码修改后按 `../M1/revalidation.md` 第 1.3 节同步到 NX; 同步不记录 M3 日志. 当 M2 已构建的 `jazzy_minimal:arm64` 已包含 `ros-jazzy-vision-msgs` 时复用该镜像, 仅当镜像依赖变更时才重建; 重建命令如下 (`Dockerfile` 内忽略 `semantic_detector`, 因为 TensorRT 头文件与库只在容器运行时挂载). 下列 `--build-arg` 用于经 PC Clash 代理访问软件源; 若 NX 可直连软件源, 可省略全部 `--build-arg`:
 
 ```bash
 cd ~/TurtleBot3_TX2NX_ws
@@ -122,7 +123,8 @@ docker run -i --rm --name m3-detector --network host \
     timeout 10s ros2 topic hz /camera/camera/color/image_raw || true
     timeout 10s ros2 topic echo /semantic_detector/detections --once || true
     timeout 15s ros2 topic hz /semantic_detector/detections || true
-    python3 /scripts/capture_m3_visual.py --output-dir /logs --prefix "$(date +%F)-m3-nx" --require-detections || true
+    python3 /scripts/capture_m3_visual.py --output-dir /logs --prefix "$(date +%F)-m3-nx" --require-detections
+    capture_rc=$?
     kill -INT "$det_pid" "$d435_pid" 2>/dev/null || true
     for _ in $(seq 1 50); do
       kill -0 "$det_pid" 2>/dev/null || break
@@ -134,6 +136,7 @@ docker run -i --rm --name m3-detector --network host \
     cat /tmp/m3-d435.log
     echo "=== detector log ==="
     cat /tmp/m3-detector.log
+    exit "$capture_rc"
 EOF
 ```
 
@@ -143,7 +146,7 @@ EOF
 2. `/semantic_detector/detections` 话题存在, 消息类型为 `vision_msgs/msg/Detection2DArray`.
 3. `ros2 topic echo` 输出包含可解析字段; 场景中有目标时 `detections[].results[]` 中可读到类别编号与置信度分数.
 4. `ros2 topic hz /semantic_detector/detections` 平均频率不低于 5 Hz.
-5. `scripts/capture_m3_visual.py` 在 `--require-detections` 下输出 `YYYY-MM-DD-m3-nx-annotated.png`, 图像包含与检测结果对应的矩形框及类别编号/置信度标签.
+5. `scripts/capture_m3_visual.py` 在 `--require-detections` 下输出 `YYYY-MM-DD-m3-nx-annotated.png`, 图像包含与检测结果对应的矩形框及类别编号/置信度标签, 命令退出码为 0.
 6. 实验日志, 标注图像与构建日志归档到 PC 的 `experiments/logs/M3/`, 实测值与日志名写入 `experiments.md`.
 
 任一构建或实验失败时停止并记录到 `../troubleshooting.md`, 修复后重新执行该项.

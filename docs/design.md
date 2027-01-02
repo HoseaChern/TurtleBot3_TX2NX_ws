@@ -1,22 +1,30 @@
 # 系统设计
 
-本文给出当前开发基线的目标, 平台约束, 系统架构与设计依据. 命令与验收见 `M<编号>/reproduction.md`, 实测数值见 `M<编号>/experiments.md`, 文献见 `references.md`.
+本文给出最终研究目标, 当前开发基线的目标, 平台约束, 系统架构与设计依据. 命令与验收见 `M<编号>/reproduction.md`, 实测数值见 `M<编号>/experiments.md`, 文献见 `references.md`.
 
 ## 1. 目标与非目标
 
-### 1.1 当前目标
+### 1.1 最终目标
 
-在 TurtleBot3 与 Jetson TX2 NX 平台上建立可复现的开发与验证基线, 覆盖三项能力:
+最终目标是让机器人在未知室内环境中自主完成探索建图与巡检:
 
-1. 在 NX 上建立 ROS 2 Jazzy 容器环境, 完成 TensorRT 8.2 编译链接, ONNX 转 engine 与 GPU 推理验证.
-2. 打通 D435 相机与 RPLIDAR 的硬件外部接口, 验证彩色, 深度与激光扫描数据流.
-3. 实现基于 YOLOv8n TensorRT 的语义检测节点, 发布检测框, 类别编号与置信度, 并输出带框标注图像.
+1. 机器人从无先验地图的状态出发, 一边移动一边建立二维占据栅格地图, 自主探索未知区域.
+2. 探索过程中利用相机识别语义对象, 将对象类别, 地图位置与置信度记录到语义地图, 并作为探索优先级的依据.
+3. 完成探索与语义建图后, 根据已记录的语义对象规划巡检任务与路线, 并自主导航执行巡检.
+4. 巡检过程中具备动态障碍适应能力, 下位机保障运动控制与通信的实时性.
 
-### 1.2 当前范围限制
+### 1.2 当前基线目标
 
-1. 当前不包含实机底盘运动控制与下位机固件.
-2. 当前不包含基于检测结果的任务调度, 地图处理或导航功能.
-3. 当前不包含多机协同与云端服务.
+当前基线完成三项能力:
+
+1. 环境与工具链: 在 NX 上建立 ROS 2 Jazzy 容器环境, 完成 TensorRT 8.2 编译链接, ONNX 转 engine 与 GPU 推理验证.
+2. 传感器外部接口: 打通 D435 相机与 RPLIDAR 的硬件外部接口, 验证彩色, 深度与激光扫描数据流.
+3. 语义检测节点: 基于 YOLOv8n TensorRT 实现图像目标检测.
+   - 输入: 订阅彩色图像话题, 将图像 letterbox 缩放到 640x640, 填充值 114, 记录缩放比例与偏移; 转 RGB 并归一化到 [0, 1], 按 NCHW 排列为 1x3x640x640 输入张量.
+   - 推理: 加载 TensorRT 8.2 FP16 engine, 输入张量 `images` 为 1x3x640x640, 输出张量 `output0` 为 1x84x8400.
+   - 后处理: 前 4 维解码边界框中心与宽高, 后 80 维取最大类别分数; 丢弃低于 `confidence_threshold` 的候选, 按 `nms_iou_threshold` 做 NMS 并限制 `max_detections`; 将边界框反变换到原图像素坐标.
+   - 输出: 发布 `/semantic_detector/detections` (`vision_msgs/msg/Detection2DArray`), 包含类别编号, 置信度与边界框中心/尺寸, 检测频率不低于 5 Hz; 同时在 `/semantic_detector/annotated_image` 发布叠加检测框与类别/置信度标签的标注图像.
+   - 参数: `engine_path`, `input_topic`, `output_topic`, `annotated_topic`, `confidence_threshold`, `nms_iou_threshold`, `max_detections`.
 
 ## 2. 平台与约束
 
@@ -134,4 +142,4 @@ M1 已按 `M1/revalidation.md` 与 `M1/experiments.md` 完成复测并归档日�
 
 ## 8. 参考
 
-硬件器件资料见 `references.md`.
+文献与硬件器件资料见 `references.md`.

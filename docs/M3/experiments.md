@@ -28,9 +28,8 @@
 | 检测频率 | `ros2 topic hz` 平均频率不低于 5 Hz | 约 13.38 至 13.95 Hz (window 15 至 175) | 通过 | `2026-12-30-m3-nx-detector-stream.log` |
 | 标注图像 | 输出带检测框与类别/置信度标签的 PNG | 640x480 RGB PNG, 509648 字节; 5 个绿色检测框, 标签为 `#73` 与置信度 `0.28` 至 `0.38`, 框位置与书架上的书籍区域对应 | 通过 | `2026-12-30-m3-nx-annotated.png` |
 
-## 4. 偏差与待办
+## 4. 偏差
 
-1. 镜像复用 M2 已构建的 `jazzy_minimal:arm64`, 未单独执行 M3 镜像构建; 其依赖与构建日志见 `experiments/logs/M2/2026-12-30-m2-nx-image-build.log`.
-2. 本次标注图像采集帧检出 5 个类别 `73` (book) 目标, 置信度 `0.2766` 至 `0.3774`; `ros2 topic echo --once` 的采样帧早于标注采集帧, 检出 4 个目标, 差异来自采样时刻不同.
-3. 检测节点启动日志出现 TensorRT `Using an engine plan file across different models of devices` 警告, 但 engine 加载成功且节点正常运行, 记为非阻断警告.
-4. 端到端检测精度与场景对照实验不在 M3 验收范围内, M3 只验证检测节点接口, 频率与字段可解析性.
+1. 镜像复用 M2 已构建的 `jazzy_minimal:arm64`, 未单独执行 M3 镜像构建; 依赖与构建日志见 `experiments/logs/M2/2026-12-30-m2-nx-image-build.log`.
+2. 标注图像采集帧检出 5 个类别 `73` (book) 目标, 置信度 `0.2766` 至 `0.3774`; `ros2 topic echo --once` 采样帧早于标注采集帧, 检出 4 个目标.
+3. 检测节点启动日志出现 TensorRT `Using an engine plan file across different models of devices` 警告, engine 加载成功且节点正常运行.
