@@ -1,0 +1,111 @@
+&&&& RUNNING TensorRT.trtexec [TensorRT v8201] # /usr/src/tensorrt/bin/trtexec --loadEngine=models/yolov8n.engine --iterations=10 --avgRuns=10
+[12/17/2026-19:06:48] [I] === Model Options ===
+[12/17/2026-19:06:48] [I] Format: *
+[12/17/2026-19:06:48] [I] Model: 
+[12/17/2026-19:06:48] [I] Output:
+[12/17/2026-19:06:48] [I] === Build Options ===
+[12/17/2026-19:06:48] [I] Max batch: 1
+[12/17/2026-19:06:48] [I] Workspace: 16 MiB
+[12/17/2026-19:06:48] [I] minTiming: 1
+[12/17/2026-19:06:48] [I] avgTiming: 8
+[12/17/2026-19:06:48] [I] Precision: FP32
+[12/17/2026-19:06:48] [I] Calibration: 
+[12/17/2026-19:06:48] [I] Refit: Disabled
+[12/17/2026-19:06:48] [I] Sparsity: Disabled
+[12/17/2026-19:06:48] [I] Safe mode: Disabled
+[12/17/2026-19:06:48] [I] DirectIO mode: Disabled
+[12/17/2026-19:06:48] [I] Restricted mode: Disabled
+[12/17/2026-19:06:48] [I] Save engine: 
+[12/17/2026-19:06:48] [I] Load engine: models/yolov8n.engine
+[12/17/2026-19:06:48] [I] Profiling verbosity: 0
+[12/17/2026-19:06:48] [I] Tactic sources: Using default tactic sources
+[12/17/2026-19:06:48] [I] timingCacheMode: local
+[12/17/2026-19:06:48] [I] timingCacheFile: 
+[12/17/2026-19:06:48] [I] Input(s)s format: fp32:CHW
+[12/17/2026-19:06:48] [I] Output(s)s format: fp32:CHW
+[12/17/2026-19:06:48] [I] Input build shapes: model
+[12/17/2026-19:06:48] [I] Input calibration shapes: model
+[12/17/2026-19:06:48] [I] === System Options ===
+[12/17/2026-19:06:48] [I] Device: 0
+[12/17/2026-19:06:48] [I] DLACore: 
+[12/17/2026-19:06:48] [I] Plugins:
+[12/17/2026-19:06:48] [I] === Inference Options ===
+[12/17/2026-19:06:48] [I] Batch: 1
+[12/17/2026-19:06:48] [I] Input inference shapes: model
+[12/17/2026-19:06:48] [I] Iterations: 10
+[12/17/2026-19:06:48] [I] Duration: 3s (+ 200ms warm up)
+[12/17/2026-19:06:48] [I] Sleep time: 0ms
+[12/17/2026-19:06:48] [I] Idle time: 0ms
+[12/17/2026-19:06:48] [I] Streams: 1
+[12/17/2026-19:06:48] [I] ExposeDMA: Disabled
+[12/17/2026-19:06:48] [I] Data transfers: Enabled
+[12/17/2026-19:06:48] [I] Spin-wait: Disabled
+[12/17/2026-19:06:48] [I] Multithreading: Disabled
+[12/17/2026-19:06:48] [I] CUDA Graph: Disabled
+[12/17/2026-19:06:48] [I] Separate profiling: Disabled
+[12/17/2026-19:06:48] [I] Time Deserialize: Disabled
+[12/17/2026-19:06:48] [I] Time Refit: Disabled
+[12/17/2026-19:06:48] [I] Skip inference: Disabled
+[12/17/2026-19:06:48] [I] Inputs:
+[12/17/2026-19:06:48] [I] === Reporting Options ===
+[12/17/2026-19:06:48] [I] Verbose: Disabled
+[12/17/2026-19:06:48] [I] Averages: 10 inferences
+[12/17/2026-19:06:48] [I] Percentile: 99
+[12/17/2026-19:06:48] [I] Dump refittable layers:Disabled
+[12/17/2026-19:06:48] [I] Dump output: Disabled
+[12/17/2026-19:06:48] [I] Profile: Disabled
+[12/17/2026-19:06:48] [I] Export timing to JSON file: 
+[12/17/2026-19:06:48] [I] Export output to JSON file: 
+[12/17/2026-19:06:48] [I] Export profile to JSON file: 
+[12/17/2026-19:06:48] [I] 
+[12/17/2026-19:06:48] [I] === Device Information ===
+[12/17/2026-19:06:48] [I] Selected Device: NVIDIA Tegra X2
+[12/17/2026-19:06:48] [I] Compute Capability: 6.2
+[12/17/2026-19:06:48] [I] SMs: 2
+[12/17/2026-19:06:48] [I] Compute Clock Rate: 1.3 GHz
+[12/17/2026-19:06:48] [I] Device Global Memory: 3825 MiB
+[12/17/2026-19:06:48] [I] Shared Memory per SM: 64 KiB
+[12/17/2026-19:06:48] [I] Memory Bus Width: 128 bits (ECC disabled)
+[12/17/2026-19:06:48] [I] Memory Clock Rate: 1.3 GHz
+[12/17/2026-19:06:48] [I] 
+[12/17/2026-19:06:48] [I] TensorRT version: 8.2.1
+[12/17/2026-19:06:49] [I] [TRT] [MemUsageChange] Init CUDA: CPU +266, GPU +0, now: CPU 298, GPU 3094 (MiB)
+[12/17/2026-19:06:49] [I] [TRT] Loaded engine size: 12 MiB
+[12/17/2026-19:06:50] [I] [TRT] [MemUsageChange] Init cuBLAS/cuBLASLt: CPU +167, GPU +182, now: CPU 471, GPU 3282 (MiB)
+[12/17/2026-19:06:52] [I] [TRT] [MemUsageChange] Init cuDNN: CPU +250, GPU +279, now: CPU 721, GPU 3561 (MiB)
+[12/17/2026-19:06:52] [I] [TRT] [MemUsageChange] TensorRT-managed allocation in engine deserialization: CPU +0, GPU +11, now: CPU 0, GPU 11 (MiB)
+[12/17/2026-19:06:52] [I] Engine loaded in 4.15936 sec.
+[12/17/2026-19:06:52] [I] [TRT] [MemUsageChange] Init cuBLAS/cuBLASLt: CPU +0, GPU +0, now: CPU 708, GPU 3549 (MiB)
+[12/17/2026-19:06:52] [I] [TRT] [MemUsageChange] Init cuDNN: CPU +0, GPU +0, now: CPU 708, GPU 3549 (MiB)
+[12/17/2026-19:06:52] [I] [TRT] [MemUsageChange] TensorRT-managed allocation in IExecutionContext creation: CPU +0, GPU +27, now: CPU 0, GPU 38 (MiB)
+[12/17/2026-19:06:52] [I] Using random values for input images
+[12/17/2026-19:06:52] [I] Created input binding for images with dimensions 1x3x640x640
+[12/17/2026-19:06:52] [I] Using random values for output output0
+[12/17/2026-19:06:52] [I] Created output binding for output0 with dimensions 1x84x8400
+[12/17/2026-19:06:52] [I] Starting inference
+[12/17/2026-19:06:55] [I] Warmup completed 1 queries over 200 ms
+[12/17/2026-19:06:55] [I] Timing trace has 78 queries over 1.8865 s
+[12/17/2026-19:06:55] [I] 
+[12/17/2026-19:06:55] [I] === Trace details ===
+[12/17/2026-19:06:55] [I] Trace averages of 10 runs:
+[12/17/2026-19:06:55] [I] Average on 10 runs - GPU latency: 25.1616 ms - Host latency: 25.594 ms (end to end 25.605 ms, enqueue 8.86923 ms)
+[12/17/2026-19:06:55] [I] Average on 10 runs - GPU latency: 22.1397 ms - Host latency: 22.564 ms (end to end 22.5745 ms, enqueue 10.9943 ms)
+[12/17/2026-19:06:55] [I] Average on 10 runs - GPU latency: 23.0971 ms - Host latency: 23.5222 ms (end to end 23.6146 ms, enqueue 10.5521 ms)
+[12/17/2026-19:06:55] [I] Average on 10 runs - GPU latency: 22.4966 ms - Host latency: 22.9208 ms (end to end 22.9315 ms, enqueue 10.9579 ms)
+[12/17/2026-19:06:55] [I] Average on 10 runs - GPU latency: 25.4244 ms - Host latency: 25.8529 ms (end to end 25.8906 ms, enqueue 8.80012 ms)
+[12/17/2026-19:06:55] [I] Average on 10 runs - GPU latency: 25.251 ms - Host latency: 25.6779 ms (end to end 25.7287 ms, enqueue 9.15093 ms)
+[12/17/2026-19:06:55] [I] Average on 10 runs - GPU latency: 23.0067 ms - Host latency: 23.4322 ms (end to end 23.5165 ms, enqueue 10.7691 ms)
+[12/17/2026-19:06:55] [I] 
+[12/17/2026-19:06:55] [I] === Performance summary ===
+[12/17/2026-19:06:55] [I] Throughput: 41.3465 qps
+[12/17/2026-19:06:55] [I] Latency: min = 22.3794 ms, max = 34.9773 ms, mean = 24.146 ms, median = 22.6448 ms, percentile(99%) = 34.9773 ms
+[12/17/2026-19:06:55] [I] End-to-End Host Latency: min = 22.3907 ms, max = 35.2576 ms, mean = 24.1851 ms, median = 22.6553 ms, percentile(99%) = 35.2576 ms
+[12/17/2026-19:06:55] [I] Enqueue Time: min = 5.20312 ms, max = 13.7209 ms, mean = 10.0057 ms, median = 10.293 ms, percentile(99%) = 13.7209 ms
+[12/17/2026-19:06:55] [I] H2D Latency: min = 0.266724 ms, max = 0.288208 ms, mean = 0.272597 ms, median = 0.272217 ms, percentile(99%) = 0.288208 ms
+[12/17/2026-19:06:55] [I] GPU Compute Time: min = 21.9547 ms, max = 34.543 ms, mean = 23.7194 ms, median = 22.2203 ms, percentile(99%) = 34.543 ms
+[12/17/2026-19:06:55] [I] D2H Latency: min = 0.150513 ms, max = 0.166626 ms, mean = 0.154004 ms, median = 0.153564 ms, percentile(99%) = 0.166626 ms
+[12/17/2026-19:06:55] [I] Total Host Walltime: 1.8865 s
+[12/17/2026-19:06:55] [I] Total GPU Compute Time: 1.85011 s
+[12/17/2026-19:06:55] [I] Explanations of the performance metrics are printed in the verbose logs.
+[12/17/2026-19:06:55] [I] 
+&&&& PASSED TensorRT.trtexec [TensorRT v8201] # /usr/src/tensorrt/bin/trtexec --loadEngine=models/yolov8n.engine --iterations=10 --avgRuns=10

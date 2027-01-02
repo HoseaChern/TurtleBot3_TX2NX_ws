@@ -1,0 +1,4 @@
+eth0             UP             192.168.60.2/24 
+Cannot get wake-on-lan settings: Operation not permitted
+	Speed: 1000Mb/s
+	Duplex: Full
