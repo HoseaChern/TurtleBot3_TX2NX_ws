@@ -1,0 +1,369 @@
+/camera/camera/color/camera_info
+/camera/camera/color/image_raw
+/camera/camera/color/metadata
+/camera/camera/depth/camera_info
+/camera/camera/depth/image_rect_raw
+/camera/camera/depth/metadata
+/camera/camera/extrinsics/depth_to_color
+/camera/camera/extrinsics/depth_to_depth
+/parameter_events
+/rosout
+/tf_static
+average rate: 12.955
+	min: 0.072s max: 0.083s std dev: 0.00294s window: 14
+average rate: 12.937
+	min: 0.072s max: 0.083s std dev: 0.00245s window: 27
+average rate: 12.925
+	min: 0.072s max: 0.083s std dev: 0.00254s window: 40
+average rate: 12.918
+	min: 0.072s max: 0.083s std dev: 0.00253s window: 53
+average rate: 12.920
+	min: 0.072s max: 0.083s std dev: 0.00256s window: 66
+average rate: 12.924
+	min: 0.072s max: 0.083s std dev: 0.00246s window: 79
+average rate: 12.917
+	min: 0.072s max: 0.083s std dev: 0.00244s window: 92
+header:
+  stamp:
+    sec: 1798637871
+    nanosec: 277446777
+  frame_id: camera_color_optical_frame
+detections:
+- header:
+    stamp:
+      sec: 1798637871
+      nanosec: 277446777
+    frame_id: camera_color_optical_frame
+  results:
+  - hypothesis:
+      class_id: '73'
+      score: 0.3701171875
+    pose:
+      pose:
+        position:
+          x: 0.0
+          y: 0.0
+          z: 0.0
+        orientation:
+          x: 0.0
+          y: 0.0
+          z: 0.0
+          w: 1.0
+      covariance:
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+  bbox:
+    center:
+      position:
+        x: 133.375
+        y: 208.25
+      theta: 0.0
+    size_x: 134.75
+    size_y: 50.5
+  id: ''
+- header:
+    stamp:
+      sec: 1798637871
+      nanosec: 277446777
+    frame_id: camera_color_optical_frame
+  results:
+  - hypothesis:
+      class_id: '73'
+      score: 0.355712890625
+    pose:
+      pose:
+        position:
+          x: 0.0
+          y: 0.0
+          z: 0.0
+        orientation:
+          x: 0.0
+          y: 0.0
+          z: 0.0
+          w: 1.0
+      covariance:
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+  bbox:
+    center:
+      position:
+        x: 271.75
+        y: 205.0
+      theta: 0.0
+    size_x: 121.375
+    size_y: 51.25
+  id: ''
+- header:
+    stamp:
+      sec: 1798637871
+      nanosec: 277446777
+    frame_id: camera_color_optical_frame
+  results:
+  - hypothesis:
+      class_id: '73'
+      score: 0.3486328125
+    pose:
+      pose:
+        position:
+          x: 0.0
+          y: 0.0
+          z: 0.0
+        orientation:
+          x: 0.0
+          y: 0.0
+          z: 0.0
+          w: 1.0
+      covariance:
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+  bbox:
+    center:
+      position:
+        x: 420.0
+        y: 202.5
+      theta: 0.0
+    size_x: 136.25
+    size_y: 56.25
+  id: ''
+- header:
+    stamp:
+      sec: 1798637871
+      nanosec: 277446777
+    frame_id: camera_color_optical_frame
+  results:
+  - hypothesis:
+      class_id: '73'
+      score: 0.3310546875
+    pose:
+      pose:
+        position:
+          x: 0.0
+          y: 0.0
+          z: 0.0
+        orientation:
+          x: 0.0
+          y: 0.0
+          z: 0.0
+          w: 1.0
+      covariance:
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+  bbox:
+    center:
+      position:
+        x: 566.0
+        y: 279.5
+      theta: 0.0
+    size_x: 138.75
+    size_y: 55.5
+  id: ''
+---
+average rate: 13.383
+	min: 0.068s max: 0.120s std dev: 0.01529s window: 15
+average rate: 13.615
+	min: 0.067s max: 0.120s std dev: 0.01408s window: 29
+average rate: 13.676
+	min: 0.067s max: 0.125s std dev: 0.01429s window: 43
+average rate: 13.594
+	min: 0.067s max: 0.125s std dev: 0.01464s window: 57
+average rate: 13.473
+	min: 0.067s max: 0.131s std dev: 0.01597s window: 70
+average rate: 13.571
+	min: 0.067s max: 0.131s std dev: 0.01488s window: 85
+average rate: 13.645
+	min: 0.067s max: 0.131s std dev: 0.01408s window: 100
+average rate: 13.709
+	min: 0.067s max: 0.131s std dev: 0.01341s window: 115
+average rate: 13.800
+	min: 0.067s max: 0.131s std dev: 0.01269s window: 130
+average rate: 13.856
+	min: 0.067s max: 0.131s std dev: 0.01206s window: 145
+average rate: 13.916
+	min: 0.067s max: 0.131s std dev: 0.01153s window: 160
+average rate: 13.951
+	min: 0.067s max: 0.131s std dev: 0.01107s window: 175
+annotated=640x480 detections=5 labels=73:0.3774,73:0.3647,73:0.3469,73:0.3328,73:0.2766
+bbox center=(133.8,208.0) size=(135.8,50.5)
+bbox center=(420.0,202.2) size=(137.2,56.5)
+bbox center=(271.0,205.2) size=(120.4,50.5)
+bbox center=(565.5,279.5) size=(138.0,55.8)
+bbox center=(134.6,142.6) size=(145.6,51.8)
+=== d435 log ===
+[INFO] [launch]: All log files can be found below /root/.ros/log/2026-12-30-13-37-23-985416-changli-jetson-tx2-nx-34
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [launch.user]: 🚀 Launching as Normal ROS Node
+[INFO] [realsense2_camera_node-1]: process started with pid [38]
+[realsense2_camera_node-1] [0m[INFO] [1798637844.756936352] [camera.camera]: RealSense ROS v4.59.2[0m
+[realsense2_camera_node-1] [0m[INFO] [1798637844.757162496] [camera.camera]: Built with LibRealSense v2.59.2[0m
+[realsense2_camera_node-1] [0m[INFO] [1798637844.757214944] [camera.camera]: Running with LibRealSense v2.59.2[0m
+[realsense2_camera_node-1]  30/12 13:37:24,760 WARNING [547658522624] (context.cpp:42) No valid configuration file found at : /root/.realsense-config.json loading defaults
+[realsense2_camera_node-1] [0m[INFO] [1798637844.893304064] [camera.camera]: Device with serial number 143422073961 was found.
+[realsense2_camera_node-1] [0m
+[realsense2_camera_node-1] [0m[INFO] [1798637844.893472384] [camera.camera]: Device with physical ID /sys/devices/3530000.xhci/usb1/1-2/1-2.2/1-2.2:1.0/video4linux/video0 was found.[0m
+[realsense2_camera_node-1] [0m[INFO] [1798637844.893526848] [camera.camera]: Device with name RealSense D435 was found.[0m
+[realsense2_camera_node-1] [0m[INFO] [1798637844.894057184] [camera.camera]: Device with port number 1-2.2 was found.[0m
+[realsense2_camera_node-1] [0m[INFO] [1798637844.894127808] [camera.camera]: Device USB type: 2.1[0m
+[realsense2_camera_node-1] [33m[WARN] [1798637844.894165408] [camera.camera]: Device 143422073961 is connected using a 2.1 port. Reduced performance is expected.[0m
+[realsense2_camera_node-1] [0m[INFO] [1798637844.894211072] [camera.camera]: Starting device RealSense D435 (Product ID: 0x0B07)[0m
+[realsense2_camera_node-1] [0m[INFO] [1798637844.895022912] [camera.camera]: getParameters...[0m
+[realsense2_camera_node-1] [0m[INFO] [1798637844.896302784] [camera.camera]: JSON file is not provided[0m
+[realsense2_camera_node-1] [0m[INFO] [1798637844.896375744] [camera.camera]: Device Name: RealSense D435[0m
+[realsense2_camera_node-1] [0m[INFO] [1798637844.896414112] [camera.camera]: Device Serial No: 143422073961[0m
+[realsense2_camera_node-1] [0m[INFO] [1798637844.896448768] [camera.camera]: Device physical port: /sys/devices/3530000.xhci/usb1/1-2/1-2.2/1-2.2:1.0/video4linux/video0[0m
+[realsense2_camera_node-1] [0m[INFO] [1798637844.896484192] [camera.camera]: Device FW version: 5.14.0[0m
+[realsense2_camera_node-1] [0m[INFO] [1798637844.896513472] [camera.camera]: Device Product ID: 0x0B07[0m
+[realsense2_camera_node-1] [0m[INFO] [1798637844.896544576] [camera.camera]: Sync Mode: Off[0m
+[realsense2_camera_node-1] [0m[INFO] [1798637845.029819744] [camera.camera]: Set ROS param depth_module.depth_profile to default: 640x480x15[0m
+[realsense2_camera_node-1] [0m[INFO] [1798637845.031356352] [camera.camera]: Set ROS param depth_module.infra_profile to default: 640x480x15[0m
+[realsense2_camera_node-1] [33m[WARN] [1798637845.035762880] [camera.camera]: Could not set param: rgb_camera.power_line_frequency with 3 Range: [0, 2]: parameter 'rgb_camera.power_line_frequency' could not be set: Parameter {rgb_camera.power_line_frequency} doesn't comply with integer range.[0m
+[realsense2_camera_node-1] [0m[INFO] [1798637845.038948704] [camera.camera]: Set ROS param rgb_camera.color_profile to default: 640x480x15[0m
+[realsense2_camera_node-1] [0m[INFO] [1798637845.045859008] [camera.camera]: Stopping Sensor: Depth Module[0m
+[realsense2_camera_node-1] [0m[INFO] [1798637845.046076960] [camera.camera]: Stopping Sensor: RGB Camera[0m
+[realsense2_camera_node-1] [0m[INFO] [1798637845.063248832] [camera.camera]: Starting Sensor: Depth Module[0m
+[realsense2_camera_node-1] [0m[INFO] [1798637845.067567936] [camera.camera]: Open profile: stream_type: Depth(0), Format: Z16, Width: 640, Height: 480, FPS: 15[0m
+[realsense2_camera_node-1] [0m[INFO] [1798637845.105908064] [camera.camera]: Starting Sensor: RGB Camera[0m
+[realsense2_camera_node-1] [0m[INFO] [1798637845.109897440] [camera.camera]: Open profile: stream_type: Color(0), Format: RGB8, Width: 640, Height: 480, FPS: 15[0m
+[realsense2_camera_node-1] [0m[INFO] [1798637845.123154528] [camera.camera]: RealSense Node Is Up![0m
+=== detector log ===
+[INFO] [launch]: All log files can be found below /root/.ros/log/2026-12-30-13-37-31-687232-changli-jetson-tx2-nx-65
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [detector_node-1]: process started with pid [69]
+[detector_node-1] [WARN] [1798637854.431333696] [semantic_detector]: [TRT] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[detector_node-1] [INFO] [1798637859.290716672] [detector_node]: Engine loaded: images=1x3x640x640 output0=1x84x8400
+[detector_node-1] [INFO] [1798637859.312093728] [detector_node]: YOLO TensorRT node started: engine=models/yolov8n.engine input=/camera/camera/color/image_raw output=/semantic_detector/detections annotated=/semantic_detector/annotated_image
