@@ -1,0 +1,79 @@
+/camera/camera/color/camera_info
+/camera/camera/color/image_raw
+/camera/camera/color/metadata
+/camera/camera/depth/camera_info
+/camera/camera/depth/image_rect_raw
+/camera/camera/depth/metadata
+/camera/camera/extrinsics/depth_to_color
+/camera/camera/extrinsics/depth_to_depth
+/parameter_events
+/rosout
+/tf_static
+color_topic=/camera/camera/color/image_raw
+depth_topic=/camera/camera/depth/image_rect_raw
+average rate: 13.067
+	min: 0.065s max: 0.199s std dev: 0.03408s window: 14
+average rate: 13.999
+	min: 0.058s max: 0.199s std dev: 0.02427s window: 29
+average rate: 14.318
+	min: 0.058s max: 0.199s std dev: 0.01984s window: 44
+average rate: 13.500
+	min: 0.058s max: 0.333s std dev: 0.03947s window: 55
+average rate: 13.811
+	min: 0.058s max: 0.333s std dev: 0.03489s window: 71
+average rate: 14.004
+	min: 0.058s max: 0.333s std dev: 0.03178s window: 86
+average rate: 13.862
+	min: 0.058s max: 0.333s std dev: 0.03247s window: 99
+average rate: 13.753
+	min: 0.058s max: 0.333s std dev: 0.03292s window: 112
+average rate: 12.681
+	min: 0.066s max: 0.275s std dev: 0.04896s window: 17
+average rate: 12.849
+	min: 0.065s max: 0.275s std dev: 0.04335s window: 31
+average rate: 12.068
+	min: 0.061s max: 0.275s std dev: 0.05125s window: 42
+average rate: 12.320
+	min: 0.061s max: 0.275s std dev: 0.04772s window: 56
+average rate: 12.800
+	min: 0.061s max: 0.275s std dev: 0.04279s window: 71
+average rate: 13.153
+	min: 0.061s max: 0.275s std dev: 0.03891s window: 87
+average rate: 13.152
+	min: 0.061s max: 0.275s std dev: 0.03832s window: 101
+=== d435 launch log ===
+[INFO] [launch]: All log files can be found below /root/.ros/log/2026-12-21-11-11-34-955707-changli-jetson-tx2-nx-22
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [launch.user]: 🚀 Launching as Normal ROS Node
+[INFO] [realsense2_camera_node-1]: process started with pid [26]
+[realsense2_camera_node-1] [0m[INFO] [1797851495.558280320] [camera.camera]: RealSense ROS v4.59.1[0m
+[realsense2_camera_node-1] [0m[INFO] [1797851495.558432512] [camera.camera]: Built with LibRealSense v2.59.1[0m
+[realsense2_camera_node-1] [0m[INFO] [1797851495.558483072] [camera.camera]: Running with LibRealSense v2.59.1[0m
+[realsense2_camera_node-1]  21/12 11:11:35,559 WARNING [547113197568] (context.cpp:42) No valid configuration file found at : /root/.realsense-config.json loading defaults
+[realsense2_camera_node-1] [0m[INFO] [1797851495.680319712] [camera.camera]: Device with serial number 143422073961 was found.
+[realsense2_camera_node-1] [0m
+[realsense2_camera_node-1] [0m[INFO] [1797851495.680707616] [camera.camera]: Device with physical ID /sys/devices/3530000.xhci/usb1/1-2/1-2.1/1-2.1:1.0/video4linux/video0 was found.[0m
+[realsense2_camera_node-1] [0m[INFO] [1797851495.680886336] [camera.camera]: Device with name RealSense D435 was found.[0m
+[realsense2_camera_node-1] [0m[INFO] [1797851495.682481280] [camera.camera]: Device with port number 1-2.1 was found.[0m
+[realsense2_camera_node-1] [0m[INFO] [1797851495.682600832] [camera.camera]: Device USB type: 2.1[0m
+[realsense2_camera_node-1] [33m[WARN] [1797851495.682676608] [camera.camera]: Device 143422073961 is connected using a 2.1 port. Reduced performance is expected.[0m
+[realsense2_camera_node-1] [0m[INFO] [1797851495.682763104] [camera.camera]: Starting device RealSense D435 (Product ID: 0x0B07)[0m
+[realsense2_camera_node-1] [0m[INFO] [1797851495.683014944] [camera.camera]: getParameters...[0m
+[realsense2_camera_node-1] [0m[INFO] [1797851495.684051552] [camera.camera]: JSON file is not provided[0m
+[realsense2_camera_node-1] [0m[INFO] [1797851495.684117984] [camera.camera]: Device Name: RealSense D435[0m
+[realsense2_camera_node-1] [0m[INFO] [1797851495.684159264] [camera.camera]: Device Serial No: 143422073961[0m
+[realsense2_camera_node-1] [0m[INFO] [1797851495.684198752] [camera.camera]: Device physical port: /sys/devices/3530000.xhci/usb1/1-2/1-2.1/1-2.1:1.0/video4linux/video0[0m
+[realsense2_camera_node-1] [0m[INFO] [1797851495.684242560] [camera.camera]: Device FW version: 5.14.0[0m
+[realsense2_camera_node-1] [0m[INFO] [1797851495.684280064] [camera.camera]: Device Product ID: 0x0B07[0m
+[realsense2_camera_node-1] [0m[INFO] [1797851495.684313696] [camera.camera]: Sync Mode: Off[0m
+[realsense2_camera_node-1] [0m[INFO] [1797851495.829145536] [camera.camera]: Set ROS param depth_module.depth_profile to default: 640x480x15[0m
+[realsense2_camera_node-1] [0m[INFO] [1797851495.831167872] [camera.camera]: Set ROS param depth_module.infra_profile to default: 640x480x15[0m
+[realsense2_camera_node-1] [33m[WARN] [1797851495.836985696] [camera.camera]: Could not set param: rgb_camera.power_line_frequency with 3 Range: [0, 2]: parameter 'rgb_camera.power_line_frequency' could not be set: Parameter {rgb_camera.power_line_frequency} doesn't comply with integer range.[0m
+[realsense2_camera_node-1] [0m[INFO] [1797851495.841536576] [camera.camera]: Set ROS param rgb_camera.color_profile to default: 640x480x15[0m
+[realsense2_camera_node-1] [0m[INFO] [1797851495.848368192] [camera.camera]: Stopping Sensor: Depth Module[0m
+[realsense2_camera_node-1] [0m[INFO] [1797851495.848595040] [camera.camera]: Stopping Sensor: RGB Camera[0m
+[realsense2_camera_node-1] [0m[INFO] [1797851495.860843360] [camera.camera]: Starting Sensor: Depth Module[0m
+[realsense2_camera_node-1] [0m[INFO] [1797851495.865561728] [camera.camera]: Open profile: stream_type: Depth(0), Format: Z16, Width: 640, Height: 480, FPS: 15[0m
+[realsense2_camera_node-1] [0m[INFO] [1797851495.885495168] [camera.camera]: Starting Sensor: RGB Camera[0m
+[realsense2_camera_node-1] [0m[INFO] [1797851495.891661760] [camera.camera]: Open profile: stream_type: Color(0), Format: RGB8, Width: 640, Height: 480, FPS: 15[0m
+[realsense2_camera_node-1] [0m[INFO] [1797851495.901801312] [camera.camera]: RealSense Node Is Up![0m

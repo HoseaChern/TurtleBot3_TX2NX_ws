@@ -1,0 +1,27 @@
+crw-rw---- 1 root dialout 188, 0 Dec 30 12:40 /dev/ttyUSB0
+/parameter_events
+/rosout
+/scan
+scan_topic=/scan
+average rate: 6.572
+	min: 0.152s max: 0.153s std dev: 0.00051s window: 8
+average rate: 6.598
+	min: 0.144s max: 0.153s std dev: 0.00218s window: 15
+average rate: 6.609
+	min: 0.144s max: 0.153s std dev: 0.00249s window: 22
+average rate: 6.601
+	min: 0.144s max: 0.153s std dev: 0.00221s window: 29
+average rate: 6.606
+	min: 0.144s max: 0.153s std dev: 0.00236s window: 36
+average rate: 6.602
+	min: 0.144s max: 0.153s std dev: 0.00217s window: 43
+average rate: 6.605
+	min: 0.144s max: 0.153s std dev: 0.00228s window: 50
+=== rplidar launch log ===
+[INFO] [1798634480.268320480] [rplidar_node]: RPLIDAR running on ROS 2 package rplidar_ros. SDK Version: '1.12.0'
+[INFO] [1798634482.779646880] [rplidar_node]: RPLIDAR S/N: EFA79AF2C1EA9FC2A2EB92F17C743C00
+[INFO] [1798634482.779971616] [rplidar_node]: Firmware Ver: 1.25
+[INFO] [1798634482.780153920] [rplidar_node]: Hardware Rev: 5
+[INFO] [1798634482.782328800] [rplidar_node]: RPLidar health status : '0'
+[INFO] [1798634482.782526944] [rplidar_node]: Start
+[INFO] [1798634483.332364064] [rplidar_node]: current scan mode: Express, max_distance: 12.0 m, Point number: 4.0K , angle_compensate: 1, flip_x_axis 0

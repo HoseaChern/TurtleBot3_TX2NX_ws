@@ -1,0 +1,9 @@
+rplidar ranges=360 finite=283 angle_min=-3.1241 angle_max=3.1416 finite_angle_span=6.2657 range_max=12.000
+=== rplidar visual launch log ===
+[INFO] [1798634770.537394432] [rplidar_node]: RPLIDAR running on ROS 2 package rplidar_ros. SDK Version: '1.12.0'
+[INFO] [1798634773.047484448] [rplidar_node]: RPLIDAR S/N: EFA79AF2C1EA9FC2A2EB92F17C743C00
+[INFO] [1798634773.047809536] [rplidar_node]: Firmware Ver: 1.25
+[INFO] [1798634773.047989888] [rplidar_node]: Hardware Rev: 5
+[INFO] [1798634773.050683776] [rplidar_node]: RPLidar health status : '0'
+[INFO] [1798634773.050883008] [rplidar_node]: Start
+[INFO] [1798634773.603241216] [rplidar_node]: current scan mode: Express, max_distance: 12.0 m, Point number: 4.0K , angle_compensate: 1, flip_x_axis 0
