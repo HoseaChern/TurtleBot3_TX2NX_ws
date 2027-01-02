@@ -1,0 +1,9 @@
+detector_node:
+  ros__parameters:
+    engine_path: "models/yolov8n.engine"
+    input_topic: "/camera/camera/color/image_raw"
+    output_topic: "/semantic_detector/detections"
+    annotated_topic: "/semantic_detector/annotated_image"
+    confidence_threshold: 0.25
+    nms_iou_threshold: 0.45
+    max_detections: 100

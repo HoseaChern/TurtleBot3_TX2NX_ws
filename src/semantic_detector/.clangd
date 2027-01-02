@@ -1,0 +1,6 @@
+CompileFlags:
+  CompilationDatabase: ../../build/semantic_detector
+  Add:
+    - -Wall
+    - -Wextra
+  Compiler: gcc
