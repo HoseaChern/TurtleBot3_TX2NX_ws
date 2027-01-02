@@ -1,25 +1,25 @@
 # M1 环境与工具链基线: 重复验证
 
-本文是 M1 全部验证型命令的唯一来源, 适用于已完成首次部署的 PC 与 NX, 也用于验证结果的重复核查. 首次部署与重建命令见同目录 `reproduction.md`; 该文件包含覆写型指令, 不得在重复验证中执行.
+适用于已完成 M1 首次部署的 PC 与 NX. 不执行 `reproduction.md` 中的分区, 格式化, 删除 Docker 数据目录或重装软件包命令. 前置配置或产物缺失时, 先按 `reproduction.md` 对应小节补齐, 再按对应条目重新验证.
 
-本文只包含状态恢复与验证命令, 不包含分区, 格式化, 删除 Docker 数据目录或重装软件包的操作. 前置配置或构建产物缺失时, 按 `reproduction.md` 对应小节补齐后再执行验证.
+## 1. 前置恢复与网络验证
 
-## 1. 运行前准备
+### 1.1 启动代理
 
-准备顺序固定为: 启动代理, 恢复网络链路, 校正时钟, 同步工作区, 定义日志变量. 后续步骤依赖前一步.
+PC 先启动 Clash Verge, 开启 Allow LAN 并确认监听 `0.0.0.0:7897`, Wi-Fi 保持联网; 再在 PC 与 NX 打开终端.
 
-### 1.1 启动代理并恢复网络链路
+### 1.2 恢复 PC 链路
 
-第一步先在 PC 上启动 Clash Verge, 开启 Allow LAN 并确认监听 `0.0.0.0:7897`, Wi-Fi 保持联网; 然后在 PC 与 NX 打开终端模拟器执行后续命令. 代理必须先于终端模拟器启动, 顺序不能反.
-
-在 PC 上恢复直连网卡 (已存在地址时 `ip addr replace` 不会叠加地址):
+PC 执行:
 
 ```bash
 sudo ip addr replace 192.168.60.1/24 dev enp8s0
 sudo ip link set enp8s0 up
 ```
 
-在 NX 本地终端恢复直连网卡与 SSH 服务:
+### 1.3 恢复 NX 链路与 SSH
+
+NX 本地终端执行:
 
 ```bash
 sudo ip addr replace 192.168.60.2/24 dev eth0
@@ -27,17 +27,11 @@ sudo ip link set eth0 up
 sudo systemctl start ssh
 ```
 
-若 Docker 服务未运行, 执行:
+PC 执行 `ssh changli@192.168.60.2 true` 确认 SSH 可登录; 未配置免密时按提示输入密码. NX 上 Docker 未运行时执行 `sudo systemctl start docker`.
 
-```bash
-sudo systemctl start docker
-```
+### 1.4 校正时钟
 
-不得执行 `reproduction.md` M1.3.4 的 Docker 数据目录迁移或 `rm -rf /var/lib/docker`.
-
-### 1.2 校正时钟
-
-PC 时区为 `Asia/Shanghai` (CST, +0800). NX 经直连链路与 PC 的 HTTP 代理访问外网, NTP 的 UDP 123 不经过 HTTP 代理, 因此不使用联网校时, 由 PC 通过 SSH 把当前时间写入 NX. 在 PC 执行:
+链路和 SSH 已验证可用后执行; 校时必须在定义 NX 日期变量与生成日志之前完成. PC 时区为 `Asia/Shanghai`; NX 的 NTP 不经过 HTTP 代理, 由 PC 通过 SSH 写入当前时间. PC 执行:
 
 ```bash
 PC_TIME=$(date '+%Y-%m-%d %H:%M:%S')
@@ -50,11 +44,69 @@ ssh -t changli@192.168.60.2 "
 "
 ```
 
-最后一行应输出与 PC 相同的日期, 时间与时区 `CST +0800`; 若 `timedatectl` 不可用, 可去掉前两行, 只保留 `sudo date -s`, `sudo hwclock -w` 与 `date` 检查.
+查看: 最后一行日期, 时间与时区 `CST +0800` 与 PC 一致. `timedatectl` 不可用时去掉前两行, 只保留 `date -s`, `hwclock -w` 与 `date`.
 
-### 1.3 同步 PC 与 NX 工作区
+### 1.5 定义日志变量
 
-重复验证开始前, PC 与 NX 的目录可能已有较大差异, 必须在 PC 仓库根执行同步. 同步属于构建型操作, 不归档日志. 同步命令不使用通配符排除 engine, 因为 shell 可能提前展开未引用通配符, 且远程路径通配符不被远端 rsync 展开; 故障记录见 `../troubleshooting.md` 第 4 节.
+校时后, PC 与 NX 各自在仓库根执行:
+
+```bash
+mkdir -p experiments/run
+export M1_LOG_DIR=experiments/run
+export M1_DATE=$(date +%F)
+```
+
+PC 另建归档目录:
+
+```bash
+mkdir -p experiments/logs/M1
+```
+
+后续命令中的 `M1_LOG_DIR` 与 `M1_DATE` 依赖本步, 换终端后需重新定义.
+
+### 1.6 PC 链路与连通性
+
+PC 执行:
+
+```bash
+set -o pipefail
+{ ip -br addr show enp8s0; ethtool enp8s0 | grep -E 'Speed|Duplex'; ping -c 3 192.168.60.2; } 2>&1 | tee "$M1_LOG_DIR/$M1_DATE-m1-pc-network.log"
+```
+
+查看: `enp8s0` 为 `192.168.60.1/24`, 速率 `1000Mb/s`, `ping` 丢包率为 0. `ethtool` 的 netlink/WOL 权限提示不影响判读.
+
+### 1.7 NX 链路
+
+NX 本地终端执行:
+
+```bash
+set -o pipefail
+{ ip -br addr show eth0; ethtool eth0 | grep -E 'Speed|Duplex'; } 2>&1 | tee "$M1_LOG_DIR/$M1_DATE-m1-nx-network.log"
+```
+
+查看: `eth0` 为 `192.168.60.2/24`, 速率 `1000Mb/s`. WOL 或 netlink 权限提示不影响判读.
+
+### 1.8 带宽
+
+NX 启动服务端:
+
+```bash
+set -o pipefail
+timeout 30s iperf3 -s -1 2>&1 | tee "$M1_LOG_DIR/$M1_DATE-m1-nx-iperf-server.log"
+```
+
+PC 执行客户端:
+
+```bash
+set -o pipefail
+iperf3 -c 192.168.60.2 2>&1 | tee "$M1_LOG_DIR/$M1_DATE-m1-pc-iperf.log"
+```
+
+查看: 客户端与服务端无报错, 发送与接收吞吐为 1 Gbps 量级.
+
+### 1.9 同步工作区
+
+校时后, PC 仓库根执行:
 
 ```bash
 cd ~/Documents/TurtleBot3_TX2NX_ws
@@ -69,112 +121,81 @@ rsync -avz -e ssh models/ \
   changli@192.168.60.2:~/TurtleBot3_TX2NX_ws/models/
 ```
 
-排除项的含义:
+排除 `models` 与两次同步的原因见 `../troubleshooting.md` 第 4 节. 不带 `--delete` 的 `models/` 同步不会删除 NX 上已有的 engine.
 
-1. `experiments/run` 是 PC 与 NX 各自的临时输出目录, 不能被同步覆盖或删除.
-2. `experiments/logs` 是 PC 独有的归档目录, 不同步到 NX, 避免 NX 形成第二份归档或被 `--delete` 删除 PC 未同步的归档.
-3. `models` 目录整体排除, 不依赖通配符排除 engine; engine 由 NX 本地生成与保存, 主同步的 `--delete` 不会触碰该目录.
-4. `models/` 目录用独立的不带 `--delete` 命令同步, 同步 PC 侧模型资产; 不带 `--delete` 保证 NX 上已有的 engine 不会被删除, 也不硬编码具体模型文件名.
+## 2. PC 环境与同步验证
 
-### 1.4 定义日志变量
+### 2.1 ROS 2 与本地编译产物
 
-在 PC 与 NX 各自执行以下命令定义后续验证使用的日志变量:
+PC 执行. `install/setup.bash` 不存在或 `minimal_test` 未编译时, 先执行构建命令, 再执行验证命令:
 
 ```bash
-mkdir -p experiments/run
-export M1_LOG_DIR=experiments/run
-export M1_DATE=$(date +%F)
+cd ~/Documents/TurtleBot3_TX2NX_ws
+source /opt/ros/jazzy/setup.sh
+colcon build --packages-select minimal_test
 ```
-
-归档目录只在 PC 上使用:
-
-```bash
-mkdir -p experiments/logs/M1
-```
-
-## 2. M1.2 网络验证
-
-准备: 已完成第 1 节的网络恢复, 时钟校正, 同步与日志变量定义; PC 与 NX 各自处于仓库根目录. NX 侧命令在 NX 本地终端执行.
-
-构建对照: 网卡配置, SSH 与工具安装见 [M1.2.1](reproduction.md#m1-2-1).
-
-PC 端链路与连通性:
 
 ```bash
 set -o pipefail
-{ ip -br addr show enp8s0; ethtool enp8s0 | grep -E 'Speed|Duplex'; ping -c 3 192.168.60.2; } 2>&1 | tee "$M1_LOG_DIR/$M1_DATE-m1-pc-network.log"
+{ source /opt/ros/jazzy/setup.sh; source install/setup.sh; ros2 pkg prefix minimal_test; ros2 --help | head -n 3; } 2>&1 | tee "$M1_LOG_DIR/$M1_DATE-m1-pc-ros2.log"
 ```
 
-判据: `enp8s0` 地址为 `192.168.60.1/24`, 协商速率为 `1000Mb/s`, `ping` 丢包率为 0. `ethtool` 可能附带 `netlink error: Operation not permitted` 或 WOL 查询权限提示, 该提示不影响 `Speed` 与 `Duplex` 的判读.
+查看: 退出码 0, `ros2 pkg prefix minimal_test` 输出工作区 `install/minimal_test` 路径.
 
-NX 端链路:
+### 2.2 同步完整性
+
+PC 执行:
 
 ```bash
 set -o pipefail
-{ ip -br addr show eth0; ethtool eth0 | grep -E 'Speed|Duplex'; } 2>&1 | tee "$M1_LOG_DIR/$M1_DATE-m1-nx-network.log"
+ssh changli@192.168.60.2 'cd ~/TurtleBot3_TX2NX_ws && ls docs/M1/reproduction.md docs/M1/revalidation.md docs/M1/experiments.md docker/jazzy_minimal/Dockerfile docker/cuda_test/Dockerfile src/minimal_test/package.xml models/yolov8n.onnx' 2>&1 | tee "$M1_LOG_DIR/$M1_DATE-m1-sync-check.log"
 ```
 
-判据: `eth0` 地址为 `192.168.60.2/24`, 协商速率为 `1000Mb/s`. `ethtool` 可能附带 `Cannot get wake-on-lan settings: Operation not permitted` 或 `netlink error: Operation not permitted`, 该提示来自网卡驱动的 WOL 查询权限限制, 不影响地址与链路速率验证; 判据只检查 `Speed` 与 `Duplex` 两行及退出码.
+查看: 7 个文件全部存在, 退出码 0.
 
-带宽测试: 在 NX 终端启动服务端并记录日志:
+## 3. NX 系统与运行时验证
 
-```bash
-set -o pipefail
-timeout 30s iperf3 -s -1 2>&1 | tee "$M1_LOG_DIR/$M1_DATE-m1-nx-iperf-server.log"
-```
+以下在 NX 仓库根执行. 构建对照见 `reproduction.md` 的 M1.3.
 
-在 PC 终端执行客户端并记录日志:
-
-```bash
-set -o pipefail
-iperf3 -c 192.168.60.2 2>&1 | tee "$M1_LOG_DIR/$M1_DATE-m1-pc-iperf.log"
-```
-
-判据: 客户端与服务端无报错, 客户端记录发送与接收吞吐, 链路线速为 1 Gbps 量级.
-
-## 3. M1.3 NX 系统与容器运行时验证
-
-准备: 第 1 节完成; NX 本地终端可用; Docker 服务已确认运行 (`docker info` 可用则无需操作, 失败时只执行 `sudo systemctl start docker`); PC 的 Clash 已启动. 以下验证在 NX 执行.
-
-构建对照: 存储 [M1.3.1](reproduction.md#m1-3-1), Docker [M1.3.2](reproduction.md#m1-3-2), TensorRT [M1.3.3](reproduction.md#m1-3-3), 数据目录 [M1.3.4](reproduction.md#m1-3-4), 代理 [M1.3.5](reproduction.md#m1-3-5).
-
-NX 宿主系统:
+### 3.1 宿主系统
 
 ```bash
 set -o pipefail
 { uname -a; cat /etc/os-release; } 2>&1 | tee "$M1_LOG_DIR/$M1_DATE-m1-nx-os.log"
 ```
 
-判据: 内核为 `4.9.337-tegra`, 发行版为 Ubuntu 18.04, 架构为 `aarch64`.
+查看: 内核 `4.9.337-tegra`, 发行版 Ubuntu 18.04, 架构 `aarch64`.
 
-存储与 swap:
+### 3.2 存储与 swap
 
 ```bash
 set -o pipefail
 { lsblk; df -h /mnt/nvme0n1p1; swapon --show; free -h; } 2>&1 | tee "$M1_LOG_DIR/$M1_DATE-m1-nx-storage.log"
 ```
 
-判据: NVMe 分区挂载于 `/mnt/nvme0n1p1`, 16G swapfile `/mnt/nvme0n1p1/16GB.swap` 已生效.
+查看: NVMe 挂载于 `/mnt/nvme0n1p1`, 16G `/mnt/nvme0n1p1/16GB.swap` 已生效.
 
-Docker 与 NVIDIA runtime:
+### 3.3 Docker 与 NVIDIA runtime
 
 ```bash
 set -o pipefail
 docker info 2>/dev/null | grep -iE 'Default Runtime|Runtimes|Docker Root Dir' 2>&1 | tee "$M1_LOG_DIR/$M1_DATE-m1-nx-docker.log"
 ```
 
-判据: 默认 runtime 为 `nvidia`, Docker 数据根目录为 `/mnt/nvme0n1p1/docker`.
+查看: 默认 runtime 为 `nvidia`, Docker Root Dir 为 `/mnt/nvme0n1p1/docker`.
 
-宿主 TensorRT 库与 runtime 挂载清单:
+### 3.4 宿主 TensorRT 与挂载清单
 
 ```bash
 set -o pipefail
 { ls -l /usr/lib/aarch64-linux-gnu/libnvinfer.so.8.2.1 /usr/lib/aarch64-linux-gnu/libnvinfer_plugin.so.8.2.1 /usr/lib/aarch64-linux-gnu/libnvonnxparser.so.8.2.1 /usr/lib/aarch64-linux-gnu/libnvparsers.so.8.2.1; grep -E 'libnvinfer|libnvonnxparser|libnvparsers|libEGL|libGLdispatch' /etc/nvidia-container-runtime/host-files-for-container.d/l4t.csv; } 2>&1 | tee "$M1_LOG_DIR/$M1_DATE-m1-nx-trt-host.log"
 ```
 
-判据: 四个库文件存在, `l4t.csv` 含对应 `lib,` 条目.
+查看: 四个库文件存在, `l4t.csv` 含对应 `lib,` 条目.
 
-代理连通性 (在 NX 上临时导出代理变量后验证):
+### 3.5 代理连通性
+
+NX 临时导出代理变量:
 
 ```bash
 export HTTP_PROXY=http://192.168.60.1:7897
@@ -189,45 +210,13 @@ set -o pipefail
 { docker info 2>/dev/null | grep -iE 'HTTP Proxy|HTTPS Proxy|No Proxy'; curl -sI https://registry-1.docker.io/v2/ | head -1; } 2>&1 | tee "$M1_LOG_DIR/$M1_DATE-m1-nx-proxy.log"
 ```
 
-判据: `docker info` 显示代理配置, `curl` 返回 HTTP 响应头且无超时.
+查看: `docker info` 显示代理, `curl` 返回 HTTP 响应头且无超时.
 
-## 4. M1.4 PC 环境与同步验证
+## 4. NX 镜像, 容器与 engine 验证
 
-准备: 第 1 节已完成同步; PC 侧 ROS 2 Jazzy 已安装于 `/opt/ros/jazzy`; 日志变量已定义.
+以下在 NX 执行. M1 验证需要 `jazzy_minimal:arm64`, `cuda_test` 与 `models/yolov8n.engine`. 上一次验证后已清理 `cuda_test` 或 `nvcr.io/nvidia/l4t-base:r32.7.1` 时, 先按 `reproduction.md` 的 M1.5.1 重建缺失镜像, 再执行本节.
 
-构建对照: PC 环境, 编译与同步见 [M1.4.1](reproduction.md#m1-4-1). 若 PC 上 `install/setup.bash` 不存在或 `minimal_test` 未编译, 先执行以下构建型命令 (不归档日志):
-
-```bash
-cd ~/Documents/TurtleBot3_TX2NX_ws
-source /opt/ros/jazzy/setup.sh
-colcon build --packages-select minimal_test
-```
-
-PC 侧 ROS 2 与本地编译产物:
-
-```bash
-set -o pipefail
-{ source /opt/ros/jazzy/setup.sh; source install/setup.sh; ros2 pkg prefix minimal_test; ros2 --help | head -n 3; } 2>&1 | tee "$M1_LOG_DIR/$M1_DATE-m1-pc-ros2.log"
-```
-
-判据: 命令退出码 0, `ros2 pkg prefix minimal_test` 输出工作区 `install/minimal_test` 路径.
-
-同步完整性:
-
-```bash
-set -o pipefail
-ssh changli@192.168.60.2 'cd ~/TurtleBot3_TX2NX_ws && ls docs/M1/reproduction.md docs/M1/revalidation.md docs/M1/experiments.md docker/jazzy_minimal/Dockerfile docker/cuda_test/Dockerfile src/minimal_test/package.xml models/yolov8n.onnx' 2>&1 | tee "$M1_LOG_DIR/$M1_DATE-m1-sync-check.log"
-```
-
-判据: 列出的文件全部存在, 退出码 0.
-
-## 5. M1.5 NX 侧镜像与 engine 产物验证
-
-准备: 第 1 节完成; PC 的 Clash 已启动; NX 的 Docker 服务运行正常. 以下验证全部在 NX 上执行, 工作目录为 `~/TurtleBot3_TX2NX_ws`.
-
-构建对照: 镜像与 engine 见 [M1.5.1](reproduction.md#m1-5-1).
-
-产物检查:
+### 4.1 产物检查
 
 ```bash
 cd ~/TurtleBot3_TX2NX_ws
@@ -238,22 +227,18 @@ done
 test -s models/yolov8n.engine && echo 'models/yolov8n.engine: OK' || echo 'models/yolov8n.engine: MISSING or empty'
 ```
 
-任一项非 `OK` 时停止, 按构建对照只重做缺失产物对应的命令.
+查看: 全部为 `OK`. 任一项非 `OK` 时停止, 按 `reproduction.md` 补齐后重跑本步.
 
-### 5.1 镜像产物
-
-构建对照: [M1.5.1](reproduction.md#m1-5-1) 的 `docker build`.
+### 4.2 镜像产物
 
 ```bash
 set -o pipefail
 docker image inspect jazzy_minimal:arm64 cuda_test --format '{{.RepoTags}} {{.Id}} {{.Architecture}}' 2>&1 | tee "$M1_LOG_DIR/$M1_DATE-m1-nx-images.log"
 ```
 
-判据: 两个镜像的架构均为 `arm64`, 日志记录镜像 ID.
+查看: 两个镜像架构均为 `arm64`, 记录镜像 ID.
 
-### 5.2 容器环境与 TensorRT 链接
-
-构建对照: 镜像 [M1.5.1](reproduction.md#m1-5-1); 宿主 TensorRT 与挂载清单 [M1.3.3](reproduction.md#m1-3-3).
+### 4.3 容器环境
 
 ```bash
 set -o pipefail
@@ -264,9 +249,9 @@ g++ --version | head -n 1
 EOF
 ```
 
-判据: 容器内 `uname -r` 为 `4.9.337-tegra`, 发行版为 Ubuntu 24.04, `g++` 可用并记录版本.
+查看: 内核 `4.9.337-tegra`, 发行版 Ubuntu 24.04, 记录 `g++` 版本.
 
-容器内 TensorRT 库可见, 且 `g++` 可编译链接宿主挂载的 TensorRT 8.2:
+### 4.4 容器内 TensorRT 库与链接
 
 ```bash
 set -o pipefail
@@ -286,11 +271,9 @@ docker run -i --rm \
 EOF
 ```
 
-判据: `ldconfig` 列出 `libnvinfer`, 编译链接退出码 0, 运行输出 `TensorRT version: 8201`.
+查看: `ldconfig` 列出 `libnvinfer`, 编译链接退出码 0, 输出 `TensorRT version: 8201`.
 
-### 5.3 Jazzy 节点通信
-
-构建对照: 镜像构建 [M1.5.1](reproduction.md#m1-5-1).
+### 4.5 Jazzy 节点通信
 
 ```bash
 set -o pipefail
@@ -303,16 +286,13 @@ docker run -i --rm --network host jazzy_minimal:arm64 bash <<'EOF' 2>&1 | tee "$
   timeout 10s ros2 topic hz /topic || true
   wait "$launch_pid" || true
   cat /tmp/m1-ros2-launch.log
-  grep -c "Publishing:" /tmp/m1-ros2-launch.log
   grep -c "Received:" /tmp/m1-ros2-launch.log
 EOF
 ```
 
-判据: `/topic` 可见, `echo` 收到 `count:` 开头的消息, 发布频率约 10 Hz, launch 日志首末消息时间间隔不少于 30 s, 订阅端接收计数不少于 285. 端到端延迟当前未设判据, 不纳入 M1 验收.
+查看: `/topic` 可见, `echo` 收到 `count:` 消息, 频率约 10 Hz, launch 日志时间跨度不少于 30 s, 订阅端接收计数不少于 285.
 
-### 5.4 CUDA 直通
-
-构建对照: `cuda_test` 镜像按 [M1.5.1](reproduction.md#m1-5-1) 构建; 执行过 [M1.5.2](reproduction.md#m1-5-2) 清理后, 先重新构建该镜像再执行本节命令.
+### 4.6 CUDA 直通
 
 ```bash
 set -o pipefail
@@ -322,108 +302,58 @@ nvcc -o /tmp/deviceQuery deviceQuery.cu && /tmp/deviceQuery
 EOF
 ```
 
-判据: `nvcc` 可用, `deviceQuery` 输出设备数为 1, 计算能力为 6.2, 设备名为 NVIDIA Tegra X2 或同类 Tegra 设备.
+查看: `nvcc` 可用, 设备数 1, 计算能力 6.2, 设备名为 NVIDIA Tegra X2 或同类 Tegra.
 
-### 5.5 TensorRT engine 与 YOLO 推理
-
-构建对照: ONNX 导出与 engine 转换 [M1.5.1](reproduction.md#m1-5-1).
-
-engine 文件与模型哈希:
+### 4.7 engine 文件与推理
 
 ```bash
 set -o pipefail
 { ls -l models/yolov8n.onnx models/yolov8n.engine; sha256sum models/yolov8n.onnx models/yolov8n.engine; } 2>&1 | tee "$M1_LOG_DIR/$M1_DATE-m1-trt-engine-file.log"
 ```
 
-判据: engine 与 ONNX 文件均存在且非空, 日志记录两者 SHA-256.
-
-engine 推理:
-
 ```bash
 set -o pipefail
 /usr/src/tensorrt/bin/trtexec --loadEngine=models/yolov8n.engine --iterations=10 --avgRuns=10 2>&1 | tee "$M1_LOG_DIR/$M1_DATE-m1-trt-infer.log"
 ```
 
-判据: 退出码 0, 日志包含 GPU 计算耗时与吞吐; 记录推理帧率并对照设计 10 至 15 FPS, 若低于 10 FPS 则记录偏差.
+查看: ONNX 与 engine 非空并记录 SHA-256; `trtexec` 退出码 0, 日志含 GPU 计算耗时与吞吐, 记录推理帧率.
 
-## 6. 执行顺序、日志归档与停止条件
+## 5. 归档, 清理与停止条件
 
-重复验证按以下顺序执行: 先恢复网络链路 (第 1.1 节), 再校正时钟 (第 1.2 节), 执行 PC 到 NX 同步 (第 1.3 节), 定义日志变量 (第 1.4 节), 然后依次执行 M1.2 网络验证, M1.3 NX 系统与容器运行时验证, M1.4 PC 环境与同步验证, M1.5 镜像与 engine 产物验证, 最后归档日志并更新 `M1/experiments.md`.
+任一验证不通过时停止, 按 `../troubleshooting.md` 记录并修复, 从失败项重新执行.
 
-```mermaid
-flowchart TB
-  A["恢复网络链路 第 1.1 节"] --> B["校正时钟 第 1.2 节"] --> C["PC 到 NX 同步 第 1.3 节"] --> D["定义日志变量 第 1.4 节"] --> E["M1.2 网络验证"] --> F["M1.3 NX 系统与容器运行时验证"] --> G["M1.4 PC 环境与同步验证"] --> H["M1.5 镜像与 engine 产物验证"] --> I["日志归档与 M1/experiments.md 更新"]
-```
+### 5.1 日志归档
 
-日志归档规则:
-
-1. 验证命令输出的原始 stdout 与 stderr 统一写入执行端的 `experiments/run/`, 命令块在 `bash` 中执行并先执行 `set -o pipefail`.
-2. NX 侧日志只临时写入 NX 的 `~/TurtleBot3_TX2NX_ws/experiments/run/`; 验证通过后由 PC 拉取到 PC 的 `experiments/run/`, 再复制到 PC 的 `experiments/logs/M1/`. NX 的 `experiments/logs/` 不保存归档.
-3. PC 侧日志验证通过后从 `experiments/run/` 复制到 `experiments/logs/M1/`.
-4. 归档时保持原文件名; `experiments/logs/M1/` 目录内只放日志, 不放说明文件; 重复运行只保留一份代表日志; 每条日志必须被 `experiments.md` 引用.
-5. 归档日志只在 PC 上存在; `rsync` 命令已排除 `experiments/run` 与 `experiments/logs`, 因此 NX 临时日志不会被同步覆盖或删除, PC 也不需要把归档同步回 NX.
-
-PC 侧日志归档步骤 (在 PC 仓库根执行):
-
-1. 检查 PC 当前运行输出的日志文件名:
+PC 侧日志验证通过后复制到归档目录; M2 与 M3 的 PNG, CSV 样本使用同样命令, 目标目录改为 `experiments/logs/M2/` 或 `experiments/logs/M3/`; 先执行 `mkdir -p experiments/logs/M2 experiments/logs/M3` 建目录:
 
 ```bash
 cd ~/Documents/TurtleBot3_TX2NX_ws
-ls -l experiments/run/
+cp experiments/run/<文件名> experiments/logs/M1/
 ```
 
-2. 人工确认通过验证且需要保留的日志, 按 `experiments.md` 的日志索引确定文件名, 复制到归档目录:
-
-```bash
-cp experiments/run/<日志名>.log experiments/logs/M1/
-```
-
-NX 侧日志归档到 PC 的详细步骤 (在 PC 仓库根执行):
-
-1. 在 PC 上创建临时目录与归档目录:
+NX 侧日志由 PC 拉取后复制到归档目录:
 
 ```bash
 cd ~/Documents/TurtleBot3_TX2NX_ws
-mkdir -p experiments/run experiments/logs/M1
-```
-
-2. 确认 NX 侧本次验证产生的临时日志列表:
-
-```bash
-ssh changli@192.168.60.2 'ls -l ~/TurtleBot3_TX2NX_ws/experiments/run/'
-```
-
-3. 只拉取人工确认需要保留的日志到 PC 的临时目录; 下面以日期变量方式示例, `<日志名>` 替换为实际文件名, 支持多个文件名:
-
-```bash
 rsync -avz -e ssh \
-  'changli@192.168.60.2:~/TurtleBot3_TX2NX_ws/experiments/run/<日志名>.log' \
-  experiments/run/
-```
-
-若需要一次拉取多条日志, 不把通配符写进远程路径, 改为拉取整个临时目录后在 PC 上筛选 (或使用 `--include`/`--exclude` 过滤器):
-
-```bash
-rsync -avz -e ssh \
+  --include '<文件名>' --exclude '*' \
   'changli@192.168.60.2:~/TurtleBot3_TX2NX_ws/experiments/run/' \
   experiments/run/
+cp experiments/run/<文件名> experiments/logs/M1/
 ```
 
-或只匹配指定文件名:
+归档要求: 保持原文件名; 只归档通过且被 `experiments.md` 引用的文件; 同一结论只保留一份; `experiments/logs/M1/` 只放日志与样本. NX 的 `experiments/run/` 定期清空, 不把 PC 归档同步回 NX.
+
+### 5.2 临时镜像清理
+
+全部验证通过并完成日志归档后执行. 清理已停止容器, 悬空镜像与 M1 临时测试镜像, 保留 `jazzy_minimal:arm64` 与 `ros:jazzy-ros-base`:
 
 ```bash
-rsync -avz -e ssh \
-  --include '2026-12-17-m1-nx-*.log' --exclude '*' \
-  'changli@192.168.60.2:~/TurtleBot3_TX2NX_ws/experiments/run/' \
-  experiments/run/
+docker container prune -f
+docker image prune -f
+docker rmi cuda_test 2>/dev/null || true
+docker rmi nvcr.io/nvidia/l4t-base:r32.7.1 2>/dev/null || true
+docker system df
 ```
 
-4. 人工检查 PC 临时目录中的内容与判据一致后, 复制到归档目录, 保持原文件名:
-
-```bash
-cp experiments/run/<日志名>.log experiments/logs/M1/
-```
-
-5. 归档后清理临时目录中的重复输出; NX 侧 `experiments/run/` 定期清空; 不要用 `rsync --delete` 将 PC 的 `experiments/run/` 反向同步到 NX.
-
-任一验证不通过时停止后续步骤, 按 `../troubleshooting.md` 记录并修复, 再从失败的验证项重新执行; 失败日志保留在执行端的 `experiments/run/` 供定位.
+不执行 `docker system prune -a` 或 `docker builder prune`, 避免删除当前镜像与构建缓存. 清理后再次执行 M1 验证时, 按 `reproduction.md` 的 M1.5.1 重建 `cuda_test` 所需镜像.

@@ -1,14 +1,14 @@
 # M1 环境与工具链基线: 实验记录
 
-本文是 M1 阶段实测数值的唯一来源. 首次部署命令见同目录 `reproduction.md`, 验证与重复验证命令见同目录 `revalidation.md`, 设计判据见 `../design.md`. M1 已于 2026-12-17 按新日志规范完成复测, 归档日志位于 `experiments/logs/M1/`. 下表中的日志文件名均指该目录下的文件.
+M1 于 2026-12-17 完成复测. 首次部署命令见同目录 `reproduction.md`, 重复验证命令见同目录 `revalidation.md`, 判据见 `../design.md`. 归档日志位于 `experiments/logs/M1/`, 下表中的日志文件名均指该目录下的文件.
 
 ## 1. M1 日志规则
 
 1. 验证命令的原始 stdout 与 stderr 统一写入执行端的 `experiments/run/`, 命令块在 `bash` 中执行并先执行 `set -o pipefail`.
 2. 验证通过后由人工复制到 PC 的 `experiments/logs/M1/`, 保持原文件名; 目录内只放日志, 不放 `README.md`. NX 侧只保留临时 `experiments/run/`, 不保存归档; 同步排除 `experiments/run` 与 `experiments/logs`.
 3. 命名格式为 `YYYY-MM-DD-m1-<主题>.log`, 只记录命令原始输出, 不添加手写字段头, 不伪造输出.
-4. 同一状态或结论的重复运行只保留一份代表日志; 未被本文引用的日志不归档.
-5. 验证失败时停止后续步骤, 失败日志保留在执行端 `experiments/run/` 供定位, 只有被 `troubleshooting.md` 或本文偏差分析引用时才归档.
+4. 同一状态或结论的重复运行只保留一份代表日志; 未被日志索引引用的日志不归档.
+5. 验证失败时停止后续步骤, 失败日志保留在执行端 `experiments/run/` 供定位, 只有被 `../troubleshooting.md` 或偏差分析引用时才归档.
 
 ## 2. M1 日志索引
 

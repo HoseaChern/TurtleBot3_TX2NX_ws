@@ -1,43 +1,30 @@
 # 文档索引
 
-本仓库文档按职责拆分, 一个事实只有一个家. 新会话按下列顺序进入.
+按依赖顺序阅读, 后一项以前一项的产物为前置条件. 阶段完成状态见 `../README.md`, 实测数值与达标结论见各阶段 `experiments.md`.
 
-## 1. 阅读路径
+| 顺序 | 文档 | 内容 | 前置 |
+| --- | --- | --- | --- |
+| 1 | `design.md` | 最终目标, 当前范围, 模型公式, 接口, 实现边界与判据 | 无 |
+| 2 | `M1/reproduction.md` | M1 首次部署与重建 | `design.md` |
+| 3 | `M1/revalidation.md` | M1 非破坏性重复验证, 日志归档与临时镜像清理 | M1 首次部署完成 |
+| 4 | `M1/experiments.md` | M1 实测结果, 偏差与日志索引 | M1 验证日志已归档 |
+| 5 | `M2/reproduction.md` | M2 接线, 当前镜像组成与构建, 数据流实验, 样本采集与临时镜像清理 | M1 完成 |
+| 6 | `M2/experiments.md` | M2 实测结果, 偏差与日志索引 | M2 日志已归档 |
+| 7 | `M3/reproduction.md` | M3 检测节点接口, 源码, 构建, 联合实验与临时镜像清理 | M1, M2 完成 |
+| 8 | `M3/experiments.md` | M3 实测结果, 偏差与日志索引 | M3 日志已归档 |
+| 9 | `M4/reproduction.md` | M4 复现: 目标, 步骤, 素材, 命令, 日志与验收 | M1 至 M3 完成 |
+| 10 | `M5/reproduction.md` 至 `M9/reproduction.md` | M5 至 M9 复现: 目标, 输入, 产物, 验收门与约束 | 前一阶段复现 |
+| 11 | `troubleshooting.md` | 故障现象, 原因与处置 | 按需查阅 |
+| 12 | `references.md` | 文献, 硬件器件与仿真工具资料 | 按需查阅 |
 
-1. `README.md`: 项目定位, 当前状态, 仓库地图, 最短自检.
-2. `docs/index.md`: 本文件, 文档职责与约定.
-3. `docs/design.md`: 目标, 架构与设计依据.
-4. `docs/M1/reproduction.md`: M1 首次部署与重建命令, 含覆写型操作.
-5. `docs/M1/revalidation.md`: M1 重复验证, 前置恢复与验证命令.
-6. `docs/M1/experiments.md`: M1 实测数值与日志索引.
-7. `docs/M2/reproduction.md`: M2 外部接口, 接线, 驱动构建与数据交换实验.
-8. `docs/M2/experiments.md`: M2 实测结果与日志索引.
-9. `docs/M3/reproduction.md`: M3 检测节点接口, 构建与实验命令.
-10. `docs/M3/experiments.md`: M3 实测结果与日志索引.
-11. `docs/troubleshooting.md`: 故障与诊断.
-12. `docs/references.md`: 文献与硬件器件外部接口资料.
+## 约定
 
-## 2. 文档职责
-
-| 文档 | 回答的问题 | 单一来源 |
-| --- | --- | --- |
-| `design.md` | 为什么这样设计, 依据是什么 | 设计决策与判据 |
-| `M<编号>/reproduction.md` | 首次部署或重建时准备哪些材料, 按什么顺序执行哪些构建命令 | 部署与构建命令 |
-| `M<编号>/revalidation.md` | 已完成部署后如何恢复前置状态并重复执行验证 | 验证命令与日志捕获 |
-| `M<编号>/experiments.md` | 该阶段实测多少, 是否达标, 日志在哪里, 偏离为何 | 数值与日志索引 |
-| `troubleshooting.md` | 出现某故障如何定位与处置 | 故障处置 |
-| `references.md` | 结论来自哪篇文献; 器件外部接口规格来自哪份手册或数据表 | 文献条目与硬件器件外部接口资料 |
-
-## 3. 约定
-
-1. 部署与构建命令只写在对应阶段的 `M<编号>/reproduction.md`, 验证命令只写在对应阶段的 `M<编号>/revalidation.md`, 其他文档用链接引用, 不复制.
-2. 数值只写在对应阶段的 `M<编号>/experiments.md`; 原始日志按阶段归档到 PC 的 `experiments/logs/<阶段>/`.
-3. 临时日志统一写入执行端的 `experiments/run/`, 该目录不入库, 定期清空; 通过验证且支撑结论的日志由人工复制到 PC 的 `experiments/logs/<阶段>/`, 保持原文件名, 目录内不放说明文件; NX 不保存唯一归档, 同步时排除 `experiments/run` 与 `experiments/logs`.
-4. 设计推导只写在 `design.md`; 文献与硬件资料只写在 `references.md`.
-5. 机器相关参数 (IP, 路径, 端口) 集中在对应阶段 `reproduction.md` 与 `revalidation.md` 的约定一节.
-6. 进度, 变更与历史以版本控制记录为准, 不在文档复述.
-7. 修改任一文档后运行 `markdownlint-cli2`.
-
-## 4. 当前阶段
-
-里程碑 M1 (环境与工具链基线) 已按 `M1/revalidation.md` 完成复测并归档日志, 实测结果见 `M1/experiments.md`. M2 已完成镜像构建与 D435/RPLIDAR 数据流及可视化验证. M3 语义检测节点已完成构建与联合实验验收, 节点启动, 检测话题, 字段解析, 检测频率与标注图像均通过.
+1. 构建, 实验与重复验证命令只写在对应阶段的 `reproduction.md`; M1 重复验证命令只写在 `M1/revalidation.md`. 其他文档用链接引用, 不复制命令.
+2. M1 的 `reproduction.md` 含分区, 格式化与删除 Docker 数据目录等覆写操作, 非破坏性验证单独放在 `M1/revalidation.md`. M2 与 M3 不含这类覆写操作, 验证命令写在各自 `M2/reproduction.md` 与 `M3/reproduction.md`.
+3. 阶段完成状态总览写在 `README.md` 的"当前状态"; 各阶段实测数值, 达标结论与偏差写在对应 `M<编号>/experiments.md`; 设计文档只写判据, 公式与实现边界.
+4. 归档日志只保存在 PC 的 `experiments/logs/<阶段>/`, 文件名为 `YYYY-MM-DD-m<编号>-<主题>.log` 或对应的 `.png`, `.csv`; 临时日志写入执行端 `experiments/run/`, 该目录不入库并定期清空.
+5. 通过验证且支撑结论的日志由人工从执行端复制到 PC 归档目录, 保持原文件名; 归档目录内不放说明文件; 未被 `experiments.md` 引用的日志不归档.
+6. NX 不保存唯一归档, PC 到 NX 的同步排除 `experiments/run` 与 `experiments/logs`.
+7. 设计推导与当前实现边界写在 `design.md`; 文献与硬件资料写在 `references.md`; 故障处置写在 `troubleshooting.md`.
+8. 机器相关参数 (IP, 路径, 端口, 设备节点) 集中在对应阶段的 `reproduction.md` 与 `revalidation.md`.
+9. 修改任一文档后运行 `markdownlint-cli2`.

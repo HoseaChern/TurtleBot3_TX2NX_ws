@@ -1,10 +1,21 @@
-# M1 环境与工具链基线: 首次部署与重建
+# M1 环境与工具链基线复现
 
-本文记录 M1 阶段的材料准备, 首次部署与重建操作. 操作均为构建型, 不捕获日志; 验证与日志归档见同目录 `revalidation.md` 与 `experiments.md`, 目标与判据见 `../design.md` 第 5 节, 故障处置见 `../troubleshooting.md`.
-
-本文命令会清空 NVMe 分区表, 删除旧 Docker 数据目录并重装软件包, 只在首次部署或明确重建时按 M1.2 至 M1.5 顺序执行; 日常复核执行 `revalidation.md`.
+以下命令会清空 NVMe 分区表, 删除旧 Docker 数据目录并重装软件包, 只在首次部署或明确重建时按 M1.2 至 M1.5 顺序执行; 日常复核执行 `revalidation.md`. 材料准备与系统配置不捕获日志; 验证与归档见 `revalidation.md` 与 `experiments.md`, 判据见 `../design.md` 第 5 节, 故障处置见 `../troubleshooting.md`.
 
 约定: PC 与 NX 登录用户名均为 `changli`; 直连网段 `192.168.60.0/24`, PC 侧 `192.168.60.1`, NX 侧 `192.168.60.2`; 仓库路径 PC 侧 `~/Documents/TurtleBot3_TX2NX_ws`, NX 侧 `~/TurtleBot3_TX2NX_ws`.
+
+## M1.0 步骤与产物
+
+M1 产物为 Jazzy 容器镜像, NX 上的 TensorRT 8.2 engine, 以及容器内 GPU 访问与 ROS 2 通信环境. 按下表顺序执行, 后一步依赖前一步的产物:
+
+| 步骤 | 内容 | 产物或状态 |
+| --- | --- | --- |
+| M1.1 | 材料与事先准备 | 硬件, 账号, ONNX 模型与代理就绪 |
+| M1.2 | PC 与 NX 网络直连 | `192.168.60.1/24` 与 `192.168.60.2/24`, SSH, iperf3 |
+| M1.3 | NX 存储, Docker, NVIDIA runtime, TensorRT, 代理 | NVMe 挂载与 swap, `nvidia` runtime, 宿主 TensorRT 库与挂载清单 |
+| M1.4 | PC 环境与工作区同步 | PC 可编译 `minimal_test`, NX 有源码与 ONNX 模型 |
+| M1.5 | 镜像与 engine 构建 | `jazzy_minimal:arm64`, `cuda_test`, `models/yolov8n.engine` |
+| M1.6 | 验证, 归档与临时镜像清理 | 按 `revalidation.md` 第 5 节完成, M1 完成 |
 
 ## M1.1 开始前准备
 
@@ -35,7 +46,7 @@ M1 只涉及 PC, NX, 外接 NVMe 与以太网连接, 不涉及其他硬件.
 
 1. PC 侧构建命令在 `~/Documents/TurtleBot3_TX2NX_ws` 执行; NX 侧命令在 `~/TurtleBot3_TX2NX_ws` 执行.
 2. 首次部署按 M1.2 至 M1.5 顺序执行一次; 部署完成后按 `revalidation.md` 执行全部验证并归档日志.
-3. 重复验证不得执行本文的分区, 格式化, 数据目录迁移与软件包重装命令; 需要的非破坏性前置恢复命令已列在 `revalidation.md`.
+3. 重复验证不得执行本阶段的分区, 格式化, 数据目录迁移与软件包重装命令; 需要的非破坏性前置恢复命令已列在 `revalidation.md`.
 
 ## M1.2 网络直连
 
@@ -88,7 +99,7 @@ sudo apt-get install -y iperf3
 
 ### M1.3.1 磁盘与 Swap
 
-`parted mklabel` 与 `mkfs.ext4` 会清空 `/dev/nvme0n1` 分区表与数据; 若该盘已按本文挂载并正在使用, 跳过 M1.3.1:
+`parted mklabel` 与 `mkfs.ext4` 会清空 `/dev/nvme0n1` 分区表与数据; 若该盘已挂载并正在使用, 跳过 M1.3.1:
 
 ```bash
 lsblk
@@ -311,9 +322,28 @@ TurtleBot3_TX2NX_ws/
 │   ├── design.md
 │   ├── troubleshooting.md
 │   ├── references.md
-│   └── M1/
-│       ├── reproduction.md
-│       └── experiments.md
+│   ├── M1/
+│   │   ├── reproduction.md
+│   │   ├── revalidation.md
+│   │   └── experiments.md
+│   ├── M2/
+│   │   ├── reproduction.md
+│   │   └── experiments.md
+│   ├── M3/
+│   │   ├── reproduction.md
+│   │   └── experiments.md
+│   ├── M4/
+│   │   └── reproduction.md
+│   ├── M5/
+│   │   └── reproduction.md
+│   ├── M6/
+│   │   └── reproduction.md
+│   ├── M7/
+│   │   └── reproduction.md
+│   ├── M8/
+│   │   └── reproduction.md
+│   └── M9/
+│       └── reproduction.md
 ├── docker/
 │   ├── jazzy_minimal/
 │   │   ├── Dockerfile
@@ -323,14 +353,33 @@ TurtleBot3_TX2NX_ws/
 │       └── deviceQuery.cu
 ├── experiments/
 │   ├── logs/M1/
+│   ├── logs/M2/
+│   ├── logs/M3/
 │   └── run/
 ├── models/
+│   └── yolov8n.onnx
 ├── scripts/
+│   ├── capture_m2_visual.py
+│   ├── capture_m3_visual.py
 │   ├── export_onnx.py
 │   └── trt_link_check.cpp
 └── src/
-    └── minimal_test/
+    ├── minimal_test/
+    └── semantic_detector/
 ```
+
+PC 工作区包含全部源码与 M1 至 M3 文档; `experiments/logs/` 只保存在 PC; `models/yolov8n.engine` 只在 NX 生成. 源码, 脚本与构建产物的对应关系如下:
+
+| 路径 | 作用 | 所属阶段 |
+| --- | --- | --- |
+| `docker/jazzy_minimal/Dockerfile` | 基于 `ros:jazzy-ros-base` 安装传感器驱动与 `vision_msgs`, 设置 GPU/cyclonedds 环境变量, 编译 `minimal_test` 并忽略 `semantic_detector` | M1 构建, M2 与 M3 复用 |
+| `docker/jazzy_minimal/entrypoint.sh` | 加载 ROS 2 与工作区环境, 补充 Tegra 库路径后执行命令 | M1 |
+| `docker/cuda_test/Dockerfile`, `docker/cuda_test/deviceQuery.cu` | 基于 `nvcr.io/nvidia/l4t-base:r32.7.1`, 编译并运行 CUDA 设备查询 | M1 |
+| `scripts/trt_link_check.cpp` | 创建 TensorRT runtime 并打印库版本, 验证容器内编译链接 | M1 |
+| `scripts/export_onnx.py` | 将 YOLOv8n 导出为 640x640, opset 12 的 ONNX | M1 资产准备 |
+| `src/minimal_test/` | 10 Hz 字符串发布者与订阅者 | M1 通信验证 |
+| `src/semantic_detector/` | 需要宿主机 TensorRT 头文件, 镜像构建时忽略, M3 在容器内挂载后编译 | M3 |
+| `scripts/capture_m2_visual.py`, `scripts/capture_m3_visual.py` | M2 传感器样本与 M3 标注样本采集 | M2, M3 |
 
 PC 本地编译验证 (构建型):
 
@@ -415,27 +464,6 @@ cd ~/TurtleBot3_TX2NX_ws
 
 本节构建完成后, 镜像产物, 容器环境, TensorRT 链接, Jazzy 通信, CUDA 直通与 engine 推理验证按 `revalidation.md` 的 M1.5 执行.
 
-<a id="m1-5-2"></a>
+## M1.6 验证与收尾
 
-### M1.5.2 临时镜像清理
-
-M1 验证完成且没有需要保留的已停止测试容器时执行. 清理悬空镜像, 已停止容器与 M1 临时测试镜像, 保留当前使用的 `jazzy_minimal:arm64` 与 `ros:jazzy-ros-base`; 对象不存在时继续执行:
-
-```bash
-docker container prune -f
-docker image prune -f
-docker rmi cuda_test 2>/dev/null || true
-docker rmi nvcr.io/nvidia/l4t-base:r32.7.1 2>/dev/null || true
-docker system df
-```
-
-不执行 `docker system prune -a` 或 `docker builder prune`, 避免删除基础镜像与构建缓存.
-
-## M1.6 首次部署完成条件
-
-```mermaid
-flowchart LR
-  A["M1.1 材料与事先准备"] --> B["M1.2 网络直连配置"] --> C["M1.3 NX 系统, TensorRT 与容器运行时配置"] --> D["M1.4 PC 环境与第一次同步"] --> E["M1.5 镜像与 engine 构建"] --> F["按 revalidation.md 执行全部验证并归档日志"]
-```
-
-按 `revalidation.md` 执行全部验证并通过, 将日志归档到 PC 的 `experiments/logs/M1/` 并更新 `experiments.md` 后, M1 完成. 任一验证失败时按 `../troubleshooting.md` 记录并修复, 修复后从失败验证项重新执行.
+按 `revalidation.md` 执行全部验证, 将日志归档到 PC 的 `experiments/logs/M1/`, 更新 `experiments.md`, 再按 `revalidation.md` 第 5.2 节清理 `cuda_test` 与 `nvcr.io/nvidia/l4t-base:r32.7.1` 等临时镜像. 完成后 M1 完成. 任一验证失败时按 `../troubleshooting.md` 记录并修复, 修复后从失败验证项重新执行.

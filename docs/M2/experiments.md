@@ -1,8 +1,6 @@
 # M2 上位机与传感器硬件外部接口实验记录
 
-本文是 M2 阶段实测结果的唯一来源. 连接步骤, 驱动构建与实验命令见同目录 `reproduction.md`, 器件外部接口依据见 `../references.md` 的 [H1] 至 [H7].
-
-当前状态: M2 构建日志, D435 数据流与可视化样本, RPLIDAR 数据流与可视化样本均已归档并通过. 日志归档目录为 PC 侧 `experiments/logs/M2/`.
+连接步骤, 驱动构建与实验命令见同目录 `reproduction.md`, 判据见 `../design.md` 第 4.2 节, 器件接口依据见 `../references.md` 的 [H1] 至 [H7]. 日志归档目录为 PC 侧 `experiments/logs/M2/`, 文件名为下表中的 2026-12-21 与 2026-12-30 两组. M2 构建日志, D435 数据流与可视化样本, RPLIDAR 数据流与可视化样本均已归档并通过.
 
 ## 1. M2 日志索引
 
@@ -27,8 +25,8 @@
 | 驱动启动     | 启动日志含 `RealSense Node Is Up!` | RealSense ROS v4.59.1, LibRealSense v2.59.1; 识别 D435 序列号 143422073961, Product ID `0x0B07`; 输出 `RealSense Node Is Up!` | 通过 | `2026-12-21-m2-nx-d435-stream.log` |
 | 彩色图像话题 | `ros2 topic list` 存在彩色图像话题 | `/camera/camera/color/image_raw`                                                                                              | 通过 | `2026-12-21-m2-nx-d435-stream.log` |
 | 深度图像话题 | `ros2 topic list` 存在深度图像话题 | `/camera/camera/depth/image_rect_raw`                                                                                         | 通过 | `2026-12-21-m2-nx-d435-stream.log` |
-| 彩色图像频率 | `ros2 topic hz` 平均频率大于 0     | 约 13.07 至 13.75 Hz                                                                                                          | 通过 | `2026-12-21-m2-nx-d435-stream.log` |
-| 深度图像频率 | `ros2 topic hz` 平均频率大于 0     | 约 12.68 至 13.15 Hz                                                                                                          | 通过 | `2026-12-21-m2-nx-d435-stream.log` |
+| 彩色图像频率 | `ros2 topic hz` 平均频率大于 0     | 约 13.07 至 14.32 Hz                                                                                                          | 通过 | `2026-12-21-m2-nx-d435-stream.log` |
+| 深度图像频率 | `ros2 topic hz` 平均频率大于 0     | 约 12.07 至 13.15 Hz                                                                                                          | 通过 | `2026-12-21-m2-nx-d435-stream.log` |
 
 ## 4. RPLIDAR 驱动与扫描数据流
 
@@ -58,4 +56,6 @@
 
 ## 6. 偏差
 
-1. RealSense 启动时出现 `rgb_camera.power_line_frequency` 超出范围参数警告与 `Depth stream start failure` 硬件通知, 深度帧输出与可视化样本仍生成成功.
+1. `2026-12-30-m2-nx-d435-visual.log` 中 RealSense 启动时出现 `rgb_camera.power_line_frequency` 超出允许范围的参数警告, 以及 `Depth stream start failure` 硬件通知; 同一运行的深度帧输出与可视化样本仍生成成功, 深度有效比例为 0.7014. 该现象的原因与处置见 `../troubleshooting.md` 第 6 节.
+2. D435 在数据流, 可视化与 M3 联合实验的驱动日志中均报告 `Device 143422073961 is connected using a 2.1 port. Reduced performance is expected`. 彩色与深度数据流仍达到约 12.07 至 14.32 Hz, 样本有效; 链路未达到 USB 3 规格, 实测帧率只代表当前 USB 2.1 连接条件.
+3. D435 数据流日志 `2026-12-21-m2-nx-d435-stream.log` 的日期为 2026-12-21, 早于可视化样本与构建日志的 2026-12-30. 三个日志使用同一台 D435 (序列号 143422073961), 不构成判据偏差, 但复现时应以同一轮执行的日志为准.

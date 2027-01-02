@@ -2,11 +2,17 @@
 
 [中文](README.md)
 
-Development and validation baseline for TurtleBot3 + Jetson TX2 NX: environment and toolchain, sensor hardware interfaces and the semantic detection node. The PC handles coding and training; the NX handles native build and inference.
+Development baseline for TurtleBot3 and Jetson TX2 NX. The PC handles coding and training; the NX handles native build and inference. Milestones M1 to M3 cover the runtime and TensorRT toolchain, D435 and RPLIDAR data streams, and the YOLOv8n semantic detection node.
+
+The current scope stops at the perception layer. Chassis motion control, localization and mapping, semantic mapping, autonomous exploration, inspection planning and navigation, and dynamic obstacle handling in the final goal are not implemented. See Section 1.2 of `docs/design.md` for the gap.
 
 ## Status
 
-Milestone M1 (environment and toolchain baseline) is complete with validation logs archived under the new log convention: the Jazzy container, GPU passthrough, TensorRT 8.2 compilation and linking, ONNX-to-engine conversion and inference all passed. See `docs/M1/experiments.md`. M2 image build and D435/RPLIDAR stream and visualization validations are complete; the M3 semantic detection node is built and validated for node startup, detection topic, field parsing, detection rate and annotated image.
+| Milestone | Status | Evidence |
+| --- | --- | --- |
+| M1 environment and toolchain baseline | Complete | `docs/M1/experiments.md` |
+| M2 sensor hardware interfaces | Complete | `docs/M2/experiments.md` |
+| M3 semantic detection node | Complete | `docs/M3/experiments.md` |
 
 ## Platform
 
@@ -21,31 +27,34 @@ Point-to-point gigabit link `192.168.60.0/24`; source and models are synced with
 
 ```text
 TurtleBot3_TX2NX_ws/
-├── docs/           design, per-milestone reproduction and experiments, troubleshooting, references
+├── docs/           design, per-milestone reproduction, experiments, troubleshooting, references
 ├── docker/         image definitions (jazzy_minimal, cuda_test)
 ├── experiments/    temporary run/ outputs and archived logs/
-├── models/         ONNX and TensorRT engines
-├── scripts/        export and self-check scripts
-└── src/            ROS 2 packages
+├── models/         ONNX model; TensorRT engine is generated locally on the NX
+├── scripts/        export, sample capture and self-check scripts
+└── src/            ROS 2 packages (minimal_test, semantic_detector)
 ```
 
 ## Documentation
 
-- `docs/index.md`: reading path and document conventions.
-- `docs/design.md`: goals, architecture and design rationale.
-- `docs/M1/reproduction.md`: M1 material preparation, first-time deployment and build commands, including overwriting operations.
-- `docs/M1/revalidation.md`: M1 repeated validation, prerequisite recovery and validation commands.
-- `docs/M1/experiments.md`: M1 measured values and log index.
-- `docs/M2/reproduction.md`: M2 external interfaces, driver build and data exchange experiments.
-- `docs/M2/experiments.md`: M2 measured results and log index.
-- `docs/M3/reproduction.md`: M3 detection node interface, build and experiment commands.
-- `docs/M3/experiments.md`: M3 measured results and log index.
-- `docs/troubleshooting.md`: faults and diagnosis.
-- `docs/references.md`: literature and hardware references.
+See `docs/index.md` for reading order. Entry points:
 
-## Quick check
+- `docs/design.md`: goals, scope, models and criteria.
+- `docs/M<number>/reproduction.md`: per-milestone reproduction steps; M1 also has `revalidation.md`.
+- `docs/M<number>/experiments.md`: measured results, deviations and log index.
+- `docs/M4/reproduction.md`: M4 simulation foundation reproduction.
+- `docs/M5/reproduction.md` to `docs/M9/reproduction.md`: later-stage reproductions; see Section 5 of `docs/design.md` for the complete plan.
+- `docs/troubleshooting.md`, `docs/references.md`: faults and references.
 
-After completing the first-time deployment in `docs/M1/reproduction.md`, run the validations in `docs/M1/revalidation.md` to confirm the image and TensorRT are available. Full steps are in both documents.
+## Shortest reproduction path
+
+On an environment with M1 to M3 already deployed, run in dependency order:
+
+1. Follow `docs/M1/revalidation.md` to validate the M1 environment, then run the temporary image cleanup in Section 5.2.
+2. Follow Section M2.5 of `docs/M2/reproduction.md` to validate sensor streams and capture samples, then run the cleanup in Section M2.6.
+3. Follow Sections M3.3 and M3.4 of `docs/M3/reproduction.md` to build the detector and run the joint experiment; run the cleanup in Section M3.6 if the image was rebuilt.
+
+For first-time deployment, start with `docs/M1/reproduction.md`, then follow the M2 and M3 reproduction steps in order.
 
 ## License
 

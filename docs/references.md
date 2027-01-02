@@ -159,3 +159,90 @@ ROS Index, *rplidar_ros package overview*. <https://index.ros.org/p/rplidar_ros/
 - ROS 2 Jazzy 源提供二进制包 `ros-jazzy-rplidar-ros` (2.1.0-4noble), 可直接 apt 安装, 无需源码构建.
 - 节点可执行文件 `rplidar_composition`; 包内 launch 文件 `rplidar.launch.py` 默认串口 `/dev/ttyUSB0`, 波特率 115200 (A1/A2), 发布 `/scan` 话题 (`sensor_msgs/msg/LaserScan`).
 - 可通过参数覆盖串口, 例如 `ros2 run rplidar_ros rplidar_composition --ros-args -p serial_port:=/dev/ttyUSB0 -p serial_baudrate:=115200`.
+
+## 仿真, 导航与视觉工具资料
+
+访问日期: 2027-01-02.
+
+### [S1] Gazebo Sim Harmonic: 资源查找与模型插入
+
+Gazebo, *Finding resources*, *SDF worlds*, *Model insertion*. <https://gazebosim.org/api/sim/9/resources.html>, <https://github.com/gazebosim/docs/blob/master/harmonic/sdf_worlds.md>, <https://github.com/gazebosim/docs/blob/master/harmonic/Model_insertion_fuel.md>
+
+- 模型 URI 先查 `GZ_SIM_RESOURCE_PATH`, 再查当前路径与绝对路径, 最后查 Gazebo Fuel 缓存与服务器.
+- `model://<name>` 由 `GZ_SIM_RESOURCE_PATH` 解析; 本地模型目录的父目录需要加入该变量.
+- Fuel 模型可以在线 `<include>` URL, 也可以下载到本地后用 `model://` 引用.
+- PBR 贴图路径应由本地资源路径解析, 不依赖运行时网络.
+
+### [S2] Gazebo Fuel Tools
+
+Gazebo, *fuel_tools*. <https://gazebosim.org/libs/fuel_tools/>
+
+- `gz fuel download -u <fuel-url> -v <version>` 可下载指定版本模型; 默认使用 Fuel 缓存.
+- 模型文件由 Fuel 服务器与版本标识定位, 可将下载结果整理进项目本地资源目录后离线引用.
+
+### [S3] Gazebo Sim: 从 Gazebo Classic 迁移 SDF
+
+Gazebo, *Migration from Gazebo classic: SDF*. <https://gazebosim.org/api/sim/10/migrationsdf.html>
+
+- Gazebo Harmonic 不直接支持 Gazebo Classic 的 `.material` 脚本; 任意 OGRE 材质脚本不保证生效.
+- PBR 材质使用 `<material><pbr><metal>` 下的 `albedo_map`, `normal_map`, `roughness_map`, `metalness_map` 等贴图标签.
+- 网格贴图可嵌入 OBJ+MTL 或 COLLADA; 基本几何体可使用 SDF PBR 标签.
+
+### [S4] SDFormat Scene 与 Sky
+
+SDFormat, *scene*. <https://sdformat.org/spec/1.12/scene/>
+
+- `<scene><sky><cubemap_uri>` 可指定天空盒 cubemap, 文件类型通常为 `.dds`.
+
+### [S5] ROBOTIS TurtleBot3 仿真与 ROS 2 Jazzy 支持
+
+ROBOTIS, *TurtleBot3 Simulation*, *turtlebot3_simulations*. <https://emanual.robotis.com/docs/en/platform/turtlebot3/simulation/>, <https://github.com/ROBOTIS-GIT/turtlebot3_simulations>
+
+- TurtleBot3 在 Jazzy 版本支持 Gazebo Sim Harmonic; `turtlebot3_gazebo` 的 jazzy 发行版为 2.3.7-1.
+- 仿真模型与环境变量 `TURTLEBOT3_MODEL` 关联, 用于选择 TurtleBot3 型号.
+
+### [S6] Nav2 Jazzy: Costmap 2D 与 Collision Monitor
+
+Nav2, *Costmap 2D*, *Collision Monitor Node*. <https://docs.nav2.org/jazzy/configuration_and_development/configuration_guide/core_servers/costmap_2d/>, <https://docs.nav2.org/jazzy/configuration_and_development/configuration_guide/core_servers/collision_monitor/configuring_collision_monitor_node/>
+
+- Costmap 2D 默认插件为 `static_layer`, `obstacle_layer`, `inflation_layer`; 可加入 `voxel_layer` 等插件, 组合方式由 `plugins` 参数决定.
+- `obstacle_layer` 可配置 mark 与 clearing; `voxel_layer` 可接收点云并投影到代价地图.
+- Collision Monitor 独立于代价地图与轨迹规划器, 支持 `stop`, `slowdown`, `limit`, `approach` 模型, 输入支持 LaserScan, PointCloud2 与 Range.
+- Collision Monitor 是 CPU 层安全处理, 不等同于硬实时安全认证.
+
+### [S7] Poly Haven
+
+Poly Haven. <https://polyhaven.com/>
+
+- 提供 CC0 HDRI, PBR 贴图与模型; 单个资产许可证以资产页面为准.
+
+### [S8] ambientCG
+
+ambientCG. <https://ambientcg.com/>
+
+- 提供 CC0 PBR 材质贴图, 包含 albedo, normal, roughness, metalness 等通道; 单个资产许可证以页面为准.
+
+### [S9] Ultralytics YOLOv8
+
+Ultralytics, *YOLOv8*. <https://docs.ultralytics.com/models/yolov8/>
+
+- YOLOv8 支持自定义类别训练与 ONNX 导出; 当前 COCO 预训练权重只覆盖 COCO 80 类.
+
+## 来源图谱与覆盖
+
+核对方式: 2027-01-02 通过 `curl` 读取 [2], [4], [5], [7] 的 arXiv 摘要与 HTML 关键章节, 读取 [S1] 至 [S9] 的官方文档或项目页面; [9], [10] 只取得 Crossref 元数据, 未取得摘要或全文. [1], [3], [6], [8], [11] 至 [13] 只保留已有条目摘要, 未用于定量判据.
+
+| 来源 | 层级 | 支撑的结论或设计 | 一致或冲突 | 未覆盖与处理 |
+| --- | --- | --- | --- | --- |
+| [2] | 同行评议/arXiv 预印本 | 两阶段分离几何建图与语义建图; 类别加质心距离关联; 对象图; 视野内更新; 对象级 F1 0.75 至 0.87 | 与 [5] 一致: 语义不确定性需要显式处理; 与 YOLO 约束冲突: [2] 使用开放词汇 GroundingDINO 与 MobileSAM, 本方案改用项目类别微调 YOLOv8n | 未在 TX2 NX 上验证; 开源词汇能力不采用 |
+| [4] | arXiv 预印本 | 观测前评估信息量; 语义与几何不确定性共同驱动主动建图 | 与 [5] 一致: 不确定性可驱动探索 | 3DGS 计算量不适合 NX, 只借用思想, 不采用实现 |
+| [5] | 同行评议/arXiv 预印本 | 语义预测熵, 可见性掩码, 特征收敛后停止计分; 仿真与实机结果 | 与 [2] 一致: 关联与不确定性影响语义地图质量; 与 NX 约束冲突: 使用 DinoV2 与 RTX 3090/3060, 本方案仅借用收敛思想 | 未在 TX2 NX 上验证; YOLO 置信度与观测次数仅作为证据饱和度的代理, 需 M5 实测 |
+| [7] | 同行评议/arXiv 预印本 | 全局视点规划加局部重规划; 任务排序可加入其他准则; 不可达任务更新顺序 | 与 [2] 一致: 地图与当前观测分离; 与当前平台差异: Spot, 3D 矿山, nMPC | 二维栅格与动态代价地图层仍需 M6 验证 |
+| [9], [10] | 同行评议 | 动态障碍时间信息与代价地图层 | 与本方案时间持久层思路一致 | 无公开摘要, 未核对原文方法; 作为设计动机, 不作为实现依据 |
+| [S1] 至 [S4] | 官方规范/文档 | Gazebo 资源查找, Fuel 下载, PBR 材质与 sky cubemap | 与 [S5] 兼容 | 未验证所有第三方资产许可证, 由 M4 manifest 逐个记录 |
+| [S5] | 官方文档/项目 | TurtleBot3 Jazzy 支持 Gazebo Harmonic, `turtlebot3_gazebo` 2.3.7-1 | 与 [S1] 至 [S4] 兼容 | 未在本机安装验证, 由 M4 环境日志核对 |
+| [S6] | 官方文档 | Costmap 插件列表, `voxel_layer`, Collision Monitor 模型与输入 | 与 [7] 的全局加局部结构一致 | 未在 TX2 NX 上测性能, 由 M6 预算测量 |
+| [S7], [S8] | 资产来源 | CC0 贴图与 HDRI 使用与许可证记录 | 兼容 | 单个资产许可证仍需 manifest 记录 |
+| [S9] | 官方文档 | YOLOv8 自定义训练与 ONNX 导出; COCO 预训练仅 80 类 | 与 `door`, `bookshelf` 需微调的结论一致 | 未验证自定义数据指标, 由 M5 与 M8 实测 |
+
+覆盖缺口: 未逐篇阅读 [1], [3], [6], [8], [11] 至 [13] 全文; [9], [10] 未取得摘要; 未在目标 PC 与 NX 上运行 Gazebo, Nav2, YOLO 微调或数据集训练. 上述缺口不作为已实现结论, 在 M4 至 M9 的对应实验中验证.
